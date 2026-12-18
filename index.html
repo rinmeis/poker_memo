@@ -363,7 +363,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.2.1';
+const VERSION = 'ver.1.2.2';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -769,15 +769,9 @@ const T_3B = [['v','3BETバリュー','V','#B03A2E'],['b','3BETブラフ','B','#
 const NOTE_APPROX = '一般的な6max・100bbのレンジをもとにした目安です（ソルバーの出力そのものではありません）。自分用に塗り替えて使ってください。';
 const NOTE_NL10 = 'NL10のレーキを見込んで、ノーレーキよりやや狭くしています。';
 const PRESETS = [
-  {pid:'rfi', g:'オープン（RFI）', name:'オープンレンジ 6max', t:T_RFI,
-   desc:'2.5bbオープン。色は「そのポジションで新しく足される手」です。HJなら、UTGの色の手とHJの色の手がオープンです（累計）。SBはBBに対するレイズのみ（リンプなし）。',
-   layers:[['u','22+ ATs+ A9s A5s-A2s KTs+ QTs+ JTs T9s 98s 87s 76s AJo+ KQo'],
-           ['h','A8s-A6s K9s Q9s J9s 65s ATo KJo'],
-           ['c','K8s-K6s Q8s J8s T8s 97s 86s 75s 54s A9o KTo QJo QTo JTo'],
-           ['b','K5s-K2s Q7s-Q4s J7s-J6s T7s 96s 85s 64s 53s 43s A8o-A4o K9o Q9o J9o T9o 98o 87o'],
-           ['s','Q3s Q2s J5s T6s 95s 63s 52s A3o A2o K8o Q8o J8o T8o']],
-   nl10:[['h','22 33 A9s A3s A2s 98s'],['c','87s 76s A6s 65s J9s'],['b','K6s 75s 54s QTo A9o'],
-         ['','K3s K2s Q5s Q4s J6s T7s 85s 53s 43s A5o A4o Q3s Q2s J5s T6s 95s 63s 52s A3o A2o J8o T8o']]},
+  {pid:'rfi-gw', g:'オープン（RFI）', name:'オープンレンジ GTO Wizard 6max', rakes:['nr'], t:T_RFI,
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTG〜BTNは2.5xオープン、SBは3.5xレイズかコール）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。色は「そのポジションで新しく足される手」で、HJなら、UTGの色とHJの色の手がオープンです（累計）。SBの色は、BTNのレンジにない手のうちSBが参加する手で、レイズかコールかは区別しません（SBの広がった部分は、ほぼコールです）。混合のマスは、たとえばA2s＝UTG 67%＋HJ 33%なら、UTGでは67%、HJ以降は100%オープンの意味です。',
+   cells:{"AA":"u","AKs":"u","AQs":"u","AJs":"u","ATs":"u","A9s":"u","A8s":"u","A7s":"u","A6s":"u","A5s":"u","A4s":"u","A3s":"u","A2s":{"u":67,"h":33},"AKo":"u","KK":"u","KQs":"u","KJs":"u","KTs":"u","K9s":"u","K8s":"u","K7s":{"u":82,"h":18},"K6s":"h","K5s":{"h":87,"c":13},"K4s":"c","K3s":{"c":87,"b":13},"K2s":"b","AQo":"u","KQo":"u","QQ":"u","QJs":"u","QTs":"u","Q9s":"u","Q8s":{"h":59,"c":41},"Q7s":"c","Q6s":{"c":74,"b":26},"Q5s":{"c":52,"b":48},"Q4s":"b","Q3s":"b","Q2s":"b","AJo":"u","KJo":{"u":50,"h":50},"QJo":{"u":28,"h":54,"c":18},"JJ":"u","JTs":"u","J9s":"u","J8s":{"h":46,"c":54},"J7s":{"c":57,"b":43},"J6s":"b","J5s":"b","J4s":"b","J3s":"s","J2s":"s","ATo":{"u":54,"h":46},"KTo":{"h":40,"c":60},"QTo":{"h":29,"c":71},"JTo":{"h":29,"c":71},"TT":"u","T9s":"u","T8s":{"u":87,"h":13},"T7s":"c","T6s":"b","T5s":{"b":8,"s":92},"T4s":"s","T3s":"s","T2s":"s","A9o":"c","K9o":"b","Q9o":"b","J9o":"b","T9o":{"c":4,"b":96},"99":"u","98s":{"u":47,"h":53},"97s":{"h":69,"c":31},"96s":"b","95s":"s","94s":"s","93s":"s","92s":"s","A8o":{"c":38,"b":62},"K8o":{"b":96,"s":4},"Q8o":"s","J8o":"s","T8o":{"b":90,"s":10},"98o":{"b":83,"s":17},"88":"u","87s":{"u":31,"h":30,"c":39},"86s":"c","85s":"b","84s":"s","A7o":"b","K7o":"s","Q7o":"s","J7o":"s","T7o":"s","97o":"s","87o":"s","77":"u","76s":{"u":36,"h":18,"c":46},"75s":{"c":14,"b":86},"74s":"s","73s":"s","A6o":"b","K6o":"s","Q6o":"s","J6o":{"s":5},"T6o":{"s":12},"96o":{"s":35},"86o":{"s":95},"76o":"s","66":"u","65s":{"u":57,"h":20,"c":23},"64s":"b","63s":"s","A5o":"b","K5o":"s","Q5o":"s","J5o":{"s":10},"75o":{"s":19},"65o":"s","55":"u","54s":{"u":35,"h":7,"c":58},"53s":"b","52s":"s","A4o":"b","K4o":"s","54o":{"s":69},"44":{"u":58,"h":42},"43s":"s","42s":"s","A3o":"s","K3o":{"s":84},"33":{"u":18,"h":44,"c":38},"A2o":"s","22":{"h":14,"c":81,"b":5}}},
   {pid:'3b-btn-co', g:'3BET・コール', name:'BTN vs COオープン', t:T_3B,
    desc:'BTNが、COの2.5bbオープンに対して3BETする手とコールする手。それ以外はフォールド。',
    layers:[['c','22-JJ ATs-AQs A9s KTs-KQs QTs-QJs JTs T9s 98s 87s 76s 65s AQo AJo KQo'],['b','A5s-A2s K9s'],['v','QQ+ AKs AKo']],
@@ -809,17 +803,17 @@ const PRESETS = [
 ];
 const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
 function makeFromPreset(p, rake){
-  const cells = {};
-  p.layers.forEach(([k, s]) => expand(s).forEach(h => { cells[h] = k; }));
-  if (rake === 'nl10') p.nl10.forEach(([k, s]) => expand(s).forEach(h => { if (k) cells[h] = k; else delete cells[h]; }));
+  const cells = p.cells ? JSON.parse(JSON.stringify(p.cells)) : {};
+  if (p.layers) p.layers.forEach(([k, s]) => expand(s).forEach(h => { cells[h] = k; }));
+  if (rake === 'nl10' && p.nl10) p.nl10.forEach(([k, s]) => expand(s).forEach(h => { if (k) cells[h] = k; else delete cells[h]; }));
   const now = isoNow();
   return {id: uuid(), pid: p.pid + '-' + rake, g: p.g, name: p.name, rake,
-    desc: p.desc + '\n' + NOTE_APPROX + (rake === 'nl10' ? '\n' + NOTE_NL10 : ''),
+    desc: p.desc + (p.cells ? '' : '\n' + NOTE_APPROX + (rake === 'nl10' ? '\n' + NOTE_NL10 : '')),
     cats: catsFrom(p.t), cells, createdAt: now, updatedAt: now};
 }
 function seedPresets(cur){
   const out = cur.slice();
-  PRESETS.forEach(p => ['nr','nl10'].forEach(r => { if (!out.some(c => c.pid === p.pid + '-' + r)) out.push(makeFromPreset(p, r)); }));
+  PRESETS.forEach(p => (p.rakes || ['nr','nl10']).forEach(r => { if (!out.some(c => c.pid === p.pid + '-' + r)) out.push(makeFromPreset(p, r)); }));
   return out;
 }
 
