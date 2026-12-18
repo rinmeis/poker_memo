@@ -162,6 +162,10 @@ textarea.body:focus{border-color:var(--gold)}
 .cchip em{font-style:normal;color:var(--muted);font-size:12px}
 .cchip.on{border-color:var(--gold)}
 .cchip.edit{border-style:dashed;color:var(--gold)}
+.fq{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.fq .cchip{padding:0 8px;color:var(--text)}
+.fq input{width:60px;min-height:44px;padding:0 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:16px;text-align:center;outline:none}
+.fq input:focus{border-color:var(--gold)}
 .rg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .rg.edit{touch-action:none}
 .rg div{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);font-size:clamp(9px,2.8vw,12px);font-weight:700;overflow:hidden}
@@ -286,6 +290,7 @@ textarea.body:focus{border-color:var(--gold)}
     <div class="scroll w" id="c-scroll">
       <div class="rctl"><div class="seg c2" id="c-mode"></div><div class="seg c2" id="c-label"></div></div>
       <div class="lg" id="c-lg"></div>
+      <div class="fq" id="c-fq" hidden><span>頻度</span><span id="c-fqchips" style="display:contents"></span><input id="c-fq-in" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="頻度（1〜100）"><span>%</span></div>
       <div class="rg" id="c-grid"></div>
       <p class="rinfo" id="c-info"></p>
       <p class="rsum" id="c-sum"></p>
@@ -358,7 +363,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.2.0';
+const VERSION = 'ver.1.2.1';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -670,7 +675,7 @@ function openMenu(){
   $('#menu-bg').hidden = false;
 }
 async function exportJson(){
-  const data = JSON.stringify({app:'poker_memo', version:2, exportedAt:isoNow(), notes, ranges:RC}, null, 2);
+  const data = JSON.stringify({app:'poker_memo', version:3, exportedAt:isoNow(), notes, ranges:RC}, null, 2);
   const d = new Date(), p = n => String(n).padStart(2,'0');
   const name = `poker_memo_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
   const file = new File([data], name, {type:'application/json'});
@@ -818,6 +823,27 @@ function seedPresets(cur){
   return out;
 }
 
+/* マスの中身: 区分のid（文字列）= 100%、または {区分id: 割合(1〜100)} で合計100%まで（残りはフォールド） */
+const cellMix = (c, h) => { const v = c.cells[h]; return typeof v === 'string' ? {[v]: 100} : v ? {...v} : {}; };
+function storeCell(c, h, m){
+  const ks = Object.keys(m).filter(k => m[k] > 0);
+  if (!ks.length){ delete c.cells[h]; return; }
+  if (ks.length === 1 && m[ks[0]] >= 100){ c.cells[h] = ks[0]; return; }
+  const o = {}; ks.forEach(k => { o[k] = Math.min(100, Math.round(m[k])); });
+  c.cells[h] = o;
+}
+function normCell(v, ids){
+  if (typeof v === 'string') return ids.has(v) ? v : null;
+  if (!v || typeof v !== 'object') return null;
+  const m = {}; let sum = 0;
+  Object.keys(v).forEach(k => {
+    const p = Math.round(Number(v[k]));
+    if (ids.has(k) && p >= 1 && sum < 100){ m[k] = Math.min(p, 100 - sum); sum += m[k]; }
+  });
+  const ks = Object.keys(m);
+  if (!ks.length) return null;
+  return ks.length === 1 && m[ks[0]] === 100 ? ks[0] : m;
+}
 function sanitizeChart(c){
   if (!c || typeof c !== 'object') return null;
   const str = (s, n) => typeof s === 'string' ? s.trim().slice(0, n) : '';
@@ -832,7 +858,7 @@ function sanitizeChart(c){
   });
   if (!cats.length) return null;
   const cells = {};
-  if (c.cells && typeof c.cells === 'object') for (const h in c.cells) if (HANDS.has(h) && ids.has(c.cells[h])) cells[h] = c.cells[h];
+  if (c.cells && typeof c.cells === 'object') for (const h in c.cells) if (HANDS.has(h)){ const v = normCell(c.cells[h], ids); if (v) cells[h] = v; }
   const now = isoNow(), ok = s => typeof s === 'string' && !isNaN(Date.parse(s));
   const created = ok(c.createdAt) ? c.createdAt : now;
   return {id: str(c.id, 60) || uuid(), pid: str(c.pid, 40), g: str(c.g, 14) || 'マイ表', name: str(c.name, 40) || '名称なし',
@@ -858,12 +884,16 @@ function saveRanges(){
 }
 let labelMode = 'pos';
 try { if (localStorage.getItem(RVKEY) === 'plain') labelMode = 'plain'; } catch(e) {}
-const RS = {rake:'all', cur:null, edit:false, brush:null, hl:null, sel:null, undo:[]};
+const RS = {rake:'all', cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
 const curChart = () => RC.find(c => c.id === RS.cur);
 const catOf = (c, k) => c.cats.find(x => x.id === k);
+// 区分ごとの手数（通り）。混合の手は、割合を掛けて数える
 function stats(c){
   const t = {}; let all = 0;
-  for (const h in c.cells){ const n = combosOf(h); t[c.cells[h]] = (t[c.cells[h]] || 0) + n; all += n; }
+  for (const h in c.cells){
+    const m = cellMix(c, h), n = combosOf(h);
+    for (const k in m){ t[k] = (t[k] || 0) + n * m[k] / 100; all += n * m[k] / 100; }
+  }
   return {t, all};
 }
 
@@ -877,7 +907,10 @@ function renderRanges(){
     `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` + cs.map(c => {
       const s = stats(c);
       let th = '';
-      for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++){ const k = c.cells[handName(i, j)], x = k && catOf(c, k); th += `<span${x ? ` style="background:${x.c}"` : ''}></span>`; }
+      for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++){
+        const m = cellMix(c, handName(i, j)), top = Object.keys(m).sort((a, b) => m[b] - m[a])[0], x = top && catOf(c, top);   // 混合のマスは、いちばん割合の大きい区分の色
+        th += `<span${x ? ` style="background:${x.c}"` : ''}></span>`;
+      }
       return `<button class="rcard" data-a="r-open" data-id="${esc(c.id)}"><div class="th">${th}</div><div class="rc-main"><div class="rc-name">${esc(c.name)} <span class="rk${c.rake === 'nl10' ? ' nl' : ''}">${RAKE[c.rake]}</span></div>` +
         `<div class="rc-meta">${c.cats.map(x => `<span><i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${pct(s.t[x.id] || 0)}</span>`).join('')}${c.cats.length > 1 ? `<span>計 ${pct(s.all)}</span>` : ''}</div></div></button>`;
     }).join('')).join('') :
@@ -885,13 +918,22 @@ function renderRanges(){
   $('#nav-ranges').innerHTML = navHtml('ranges');
 }
 
+// マスの塗り: 1区分100%なら単色。混合は、区分の順に左から割合ぶんの幅で塗り分け、残り（フォールド）は塗らない
 function setCellEl(el, c, h){
-  const k = c.cells[h], x = k && catOf(c, k);
-  el.style.background = x ? x.c : '';
-  el.style.color = x ? textOn(x.c) : '';
-  el.style.opacity = RS.hl && k !== RS.hl ? '.22' : '';
+  const m = cellMix(c, h), ks = c.cats.filter(x => x.id in m);
+  let bg = '', col = '', sh = '', lab = '';
+  if (ks.length === 1 && m[ks[0].id] >= 100){ bg = ks[0].c; col = textOn(bg); lab = ks[0].s; }
+  else if (ks.length){
+    let pos = 0; const st = [];
+    ks.forEach(x => { const e = pos + m[x.id]; st.push(`${x.c} ${pos}% ${e}%`); pos = e; });
+    if (pos < 100) st.push(`rgba(255,255,255,.06) ${pos}% 100%`);
+    bg = `linear-gradient(90deg,${st.join(',')})`; col = '#fff'; sh = '0 0 3px rgba(0,0,0,.9)';
+    lab = ks.length === 1 ? ks[0].s : ks.map(x => x.s.slice(0, 1)).join('');
+  }
+  el.style.background = bg; el.style.color = col; el.style.textShadow = sh;
+  el.style.opacity = RS.hl && !(RS.hl in m) ? '.22' : '';
   el.classList.toggle('sel', RS.sel === h);
-  el.innerHTML = `${h}${x && labelMode === 'pos' ? `<span>${esc(x.s)}</span>` : ''}`;
+  el.innerHTML = `${h}${lab && labelMode === 'pos' ? `<span>${esc(lab)}</span>` : ''}`;
 }
 function renderGrid(c){
   const g = $('#c-grid');
@@ -916,11 +958,13 @@ function renderChartMeta(c){
 }
 function infoLine(c){
   const el = $('#c-info');
-  if (RS.edit){ el.textContent = '区分を選んで、マスをタップかなぞって塗ります。同じ区分のマスをもう一度触ると消えます。'; el.style.color = 'var(--muted)'; return; }
+  if (RS.edit){ el.textContent = '区分と頻度を選んで、マスをタップかなぞって塗ります。同じ区分・同じ頻度のマスをもう一度触ると、その区分だけ消えます（「消す」はマス全体）。合計が100%を超える時は、ほかの区分から減ります。'; el.style.color = 'var(--muted)'; return; }
   el.style.color = '';
-  if (!RS.sel){ el.textContent = 'マスをタップすると、その手の区分が出ます。上の区分をタップすると、その色だけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
-  const k = c.cells[RS.sel], x = k && catOf(c, k);
-  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${x ? `<i class="dot" style="background:${x.c}"></i>${esc(x.n)}` : 'フォールド（レンジに入っていない）'}`;
+  if (!RS.sel){ el.textContent = 'マスをタップすると、その手の内訳が出ます。上の区分をタップすると、その色を含むマスだけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
+  const m = cellMix(c, RS.sel); let sum = 0;
+  const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
+  if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
+  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}`;
 }
 function renderChart(){
   const c = curChart();
@@ -931,15 +975,39 @@ function renderChart(){
   $('#c-label').innerHTML = [['plain','手札のみ'],['pos','手札＋区分']].map(([k, l]) => `<button class="${labelMode === k ? 'on' : ''}" data-a="r-label" data-v="${k}">${l}</button>`).join('');
   $('#c-desc').textContent = c.desc;
   renderChartMeta(c);
+  renderFreq();
   renderGrid(c);
+}
+// 頻度の選択（塗るモードのときだけ表示）。数字の入力欄は打っている最中に作り直さない
+function renderFreq(){
+  $('#c-fq').hidden = !RS.edit;
+  $('#c-fqchips').innerHTML = [100, 75, 50, 25].map(f => `<button class="cchip${RS.freq === f ? ' on' : ''}" data-a="r-freq" data-v="${f}">${f}%</button>`).join('');
+  const inp = $('#c-fq-in');
+  if (document.activeElement !== inp) inp.value = RS.freq;
 }
 
 /* なぞって塗る */
 let paint = null;
+// 1マスに、いまの区分・頻度を塗る（または消す）。変わったら true
+function paintCell(c, h){
+  const before = JSON.stringify(c.cells[h]), m = cellMix(c, h), b = RS.brush;
+  if (!b) delete c.cells[h];
+  else if (paint.erase){ delete m[b]; storeCell(c, h, m); }
+  else {
+    m[b] = RS.freq;
+    let ex = Object.values(m).reduce((a, v) => a + v, 0) - 100;   // 100%を超えた分は、ほかの区分から（区分の後ろの方から）減らす
+    for (const x of [...c.cats].reverse()){
+      if (ex <= 0) break;
+      if (x.id === b || !(x.id in m)) continue;
+      const d = Math.min(ex, m[x.id]); m[x.id] -= d; ex -= d;
+      if (!m[x.id]) delete m[x.id];
+    }
+    storeCell(c, h, m);
+  }
+  return JSON.stringify(c.cells[h]) !== before;
+}
 function applyPaint(c, h, el){
-  const nv = paint.erase ? undefined : RS.brush;
-  if (c.cells[h] === nv) return;
-  if (nv === undefined) delete c.cells[h]; else c.cells[h] = nv;
+  if (!paintCell(c, h)) return;
   paint.changed = true;
   setCellEl(el, c, h);
 }
@@ -949,7 +1017,8 @@ gridEl.addEventListener('pointerdown', e => {
   const el = e.target.closest('[data-h]'), c = curChart();
   if (!el || !c) return;
   e.preventDefault();
-  paint = {snap: JSON.stringify(c.cells), erase: !RS.brush || c.cells[el.dataset.h] === RS.brush, changed: false, id: e.pointerId};
+  // 最初のマスが「同じ区分・同じ頻度」なら、なぞるあいだは消すモード
+  paint = {snap: JSON.stringify(c.cells), erase: !!RS.brush && cellMix(c, el.dataset.h)[RS.brush] === RS.freq, changed: false, id: e.pointerId};
   try { gridEl.setPointerCapture(e.pointerId); } catch(err) {}
   applyPaint(c, el.dataset.h, el);
 });
@@ -1025,7 +1094,7 @@ async function commitCe(){
   const c = curChart();
   if (!ce.cats.length){ toast('区分は1つ以上必要です'); return; }
   const keep = new Set(ce.cats.map(x => x.id));
-  const lost = Object.keys(c.cells).filter(h => !keep.has(c.cells[h])).length;
+  const lost = Object.keys(c.cells).filter(h => Object.keys(cellMix(c, h)).some(k => !keep.has(k))).length;
   if (lost && !(await ask({msg:`削除する区分に入っている${lost}マスは、空（フォールド）になります。よろしいですか？`, ok:'続ける', danger:true}))) return;
   const used = new Set();
   const cats = ce.cats.map((x, i) => {
@@ -1034,7 +1103,11 @@ async function commitCe(){
   }).filter(x => !used.has(x.id) && used.add(x.id));
   const snapCells = JSON.stringify(c.cells), snapCats = c.cats;
   c.cats = cats;
-  for (const h in c.cells) if (!keep.has(c.cells[h])) delete c.cells[h];
+  for (const h of Object.keys(c.cells)){
+    const m = cellMix(c, h);
+    Object.keys(m).forEach(k => { if (!keep.has(k)) delete m[k]; });
+    storeCell(c, h, m);
+  }
   c.updatedAt = isoNow();
   if (!saveRanges()){ c.cats = snapCats; c.cells = JSON.parse(snapCells); return; }
   if (lost) RS.undo = [];
@@ -1067,6 +1140,7 @@ document.addEventListener('click', async e => {
     case 'r-mode': RS.edit = v === 'edit'; RS.sel = null; RS.hl = null; renderChart(); break;
     case 'r-label': labelMode = v; try { localStorage.setItem(RVKEY, v); } catch(err) {} renderChart(); break;
     case 'r-brush': RS.brush = el.dataset.k || null; renderChartMeta(curChart()); break;
+    case 'r-freq': RS.freq = +v; $('#c-fq-in').value = RS.freq; renderFreq(); break;
     case 'r-hl': {
       const c = curChart(); RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
       renderChartMeta(c); document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
@@ -1234,6 +1308,12 @@ document.addEventListener('click', async e => {
 $('#q').addEventListener('input', e => { F.q = e.target.value; renderList(); });
 $('#e-body').addEventListener('input', e => { draft.body = e.target.value; });
 $('#tag-in').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commitTag(); } });
+$('#c-fq-in').addEventListener('input', e => {
+  const n = parseInt(e.target.value.replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0)), 10);
+  if (n >= 1 && n <= 100){ RS.freq = n; renderFreq(); }
+});
+$('#c-fq-in').addEventListener('blur', e => { e.target.value = RS.freq; });
+$('#c-fq-in').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 $('#rc-name').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 [$('#sheet-bg'), $('#menu-bg')].forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.hidden = true; }));
 
