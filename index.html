@@ -274,7 +274,7 @@ textarea.body:focus{border-color:var(--gold)}
       <div id="r-items"></div>
       <div class="menu-b" style="padding:6px 0 0">
         <button class="btn ghost" data-a="r-seed">初期の表を追加（足りないものだけ）</button>
-        <p>初期の表は、一般的な6max・100bbのレンジをもとにした目安です。消してしまったり、塗り替えてしまった時は、表を削除してからこのボタンで戻せます。</p>
+        <p>初期の表は、GTO Wizardの画面（6max・100bb）から測った値です。消してしまったり、塗り替えてしまった時は、表を削除してからこのボタンで戻せます。</p>
       </div>
     </div>
     <nav class="nav" id="nav-ranges"></nav>
@@ -363,7 +363,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.2.5';
+const VERSION = 'ver.1.2.6';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -743,32 +743,9 @@ const combosOf = h => h.length === 2 ? 6 : h[2] === 's' ? 4 : 12;
 const pct = n => (Math.round(n / 1326 * 1000) / 10).toFixed(1) + '%';
 const textOn = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? '#1a1405' : '#fff'; };
 
-// 「66+」「A2s+」「A5s-A2s」「T9s-65s」「AKo」のような書き方を、手の名前の一覧にする
-function expand(str){
-  const R = '[AKQJT2-9]', ri = ch => RANKS.indexOf(ch), out = [];
-  const add = (a, b, t) => out.push(a === b ? RANKS[a] + RANKS[a] : RANKS[Math.min(a,b)] + RANKS[Math.max(a,b)] + t);
-  str.split(/\s+/).filter(Boolean).forEach(tok => {
-    let m;
-    if ((m = tok.match(new RegExp(`^(${R})\\1\\+$`)))){ for (let i = ri(m[1]); i >= 0; i--) add(i, i, ''); }
-    else if ((m = tok.match(new RegExp(`^(${R})\\1-(${R})\\2$`)))){ const a = ri(m[1]), b = ri(m[2]); for (let i = Math.min(a,b); i <= Math.max(a,b); i++) add(i, i, ''); }
-    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so])\\+$`)))){ const a = ri(m[1]); for (let j = ri(m[2]); j > a; j--) add(a, j, m[3]); }
-    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so])-(${R})(${R})\\3$`)))){
-      const a1 = ri(m[1]), b1 = ri(m[2]), a2 = ri(m[4]), b2 = ri(m[5]);
-      if (a1 === a2) for (let j = Math.min(b1,b2); j <= Math.max(b1,b2); j++) add(a1, j, m[3]);
-      else { const g = b1 - a1; for (let a = Math.min(a1,a2); a <= Math.max(a1,a2); a++) add(a, a + g, m[3]); }
-    }
-    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so]?)$`)))) add(ri(m[1]), ri(m[2]), m[3]);
-    else throw new Error('レンジの書き方が違います: ' + tok);
-  });
-  return out;
-}
-
-/* 初期の表（一般的な6max・100bbの目安） */
+/* 初期の表（GTO Wizardの画面から測った値） */
 const T_RFI = [['u','UTG','U','#B03A2E'],['h','HJ','H','#D9822B'],['c','CO','C','#E8C547'],['b','BTN','B','#2E8B57'],['s','SB','S','#2F6DB5']];
 const T_3B = [['v','3BETバリュー','V','#B03A2E'],['b','3BETブラフ','B','#D9822B'],['c','コール','C','#2E8B57']];
-const NOTE_APPROX = '一般的な6max・100bbのレンジをもとにした目安です（ソルバーの出力そのものではありません）。自分用に塗り替えて使ってください。';
-const NOTE_NL10 = 'GGR&Gのレーキを見込んで、ノーレーキよりやや狭くしています（目安）。';
-const NOTE_NL10_OLD = 'NL10のレーキを見込んで、ノーレーキよりやや狭くしています。';
 const PRESETS = [
   {pid:'rfi-gw', g:'オープン（RFI）', name:'オープンレンジ GTO Wizard 6max', rakes:['nr'], t:T_RFI,
    desc:'GTO Wizard の画面（6Max cEV・100bb・UTG〜BTNは2.5xオープン、SBは3.5xレイズかコール）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。色は「そのポジションで新しく足される手」で、HJなら、UTGの色とHJの色の手がオープンです（累計）。SBの色は、BTNのレンジにない手のうちSBが参加する手で、レイズかコールかは区別しません（SBの広がった部分は、ほぼコールです）。混合のマスは、たとえばA2s＝UTG 67%＋HJ 33%なら、UTGでは67%、HJ以降は100%オープンの意味です。',
@@ -792,43 +769,12 @@ const PRESETS = [
  t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
    desc:'GTO Wizard の画面（6Max cEV・100bb・UTGが2.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BBの、3BET（12.5x）とコールの頻度です。塗っていないマスはフォールドです。',
    cells:{"AA":"r","AKs":"r","AQs":{"r":36,"c":64},"AJs":"c","ATs":{"r":35,"c":65},"A9s":"c","A8s":"c","A7s":{"r":17,"c":83},"A6s":{"r":20,"c":80},"A5s":{"r":37,"c":63},"A4s":{"r":46,"c":54},"A3s":"c","A2s":{"r":29,"c":71},"AKo":{"r":55,"c":45},"KK":"r","KQs":"r","KJs":{"r":51,"c":49},"KTs":{"r":47,"c":53},"K9s":"c","K8s":"c","K7s":{"r":5,"c":95},"K6s":{"r":23,"c":77},"K5s":{"r":9,"c":91},"K4s":"c","K3s":{"r":11,"c":89},"K2s":"c","AQo":{"r":5,"c":95},"KQo":"c","QQ":{"r":75,"c":25},"QJs":{"r":79,"c":21},"QTs":{"r":10,"c":90},"Q9s":{"r":23,"c":77},"Q8s":{"r":6,"c":94},"Q7s":"c","Q6s":{"c":79},"Q5s":"c","Q4s":{"c":55},"AJo":{"r":15,"c":85},"KJo":"c","QJo":{"c":81},"JJ":{"r":5,"c":95},"JTs":{"r":57,"c":43},"J9s":{"r":9,"c":91},"J8s":"c","J7s":"c","ATo":{"r":7,"c":93},"KTo":{"c":70},"QTo":{"c":55},"JTo":"c","TT":{"r":6,"c":94},"T9s":{"r":29,"c":71},"T8s":{"r":21,"c":79},"T7s":"c","T6s":{"c":27},"A9o":{"c":28},"T9o":{"c":34},"99":"c","98s":{"r":6,"c":94},"97s":"c","96s":"c","95s":{"c":5},"88":"c","87s":{"r":35,"c":65},"86s":"c","85s":"c","77":"c","76s":{"r":32,"c":68},"75s":{"r":12,"c":88},"74s":"c","66":"c","65s":{"r":40,"c":60},"64s":"c","63s":{"c":91},"65o":{"c":12},"55":"c","54s":{"r":36,"c":64},"53s":"c","52s":{"c":75},"44":"c","43s":"c","42s":{"c":29},"33":"c","22":"c"}},
-  {pid:'3b-btn-co', g:'3BET・コール', name:'BTN vs COオープン', t:T_3B,
-   desc:'BTNが、COの2.5bbオープンに対して3BETする手とコールする手。それ以外はフォールド。',
-   layers:[['c','22-JJ ATs-AQs A9s KTs-KQs QTs-QJs JTs T9s 98s 87s 76s 65s AQo AJo KQo'],['b','A5s-A2s K9s'],['v','QQ+ AKs AKo']],
-   nl10:[['','22 33 A9s 65s A2s K9s']]},
-  {pid:'3b-sb-btn', g:'3BET・コール', name:'SB vs BTNオープン', t:T_3B,
-   desc:'SBが、BTNの2.5bbオープンに対して3BETする手とコールする手。SBは位置が不利なので、コールは少なめです。',
-   layers:[['c','55-99 AJs ATs KQs KJs QJs JTs T9s AQo'],['b','A5s-A2s K9s 87s 76s 65s'],['v','TT+ AQs+ AKo']],
-   nl10:[['','55 66 ATs T9s A2s A3s K9s 65s']]},
-  {pid:'3b-btn-utg', g:'3BET・コール', name:'BTN vs UTGオープン', rakes:['nl10'], t:T_3B,
-   desc:'BTNが、UTGの2.5bbオープンに対して3BETする手とコールする手。UTGは強いレンジなので、3BETは絞ります。',
-   layers:[['c','22-JJ ATs-AQs KQs QJs JTs T9s 98s 87s 76s AQo'],['b','A5s A4s'],['v','QQ+ AKs AKo']],
-   nl10:[['','22 33 44 ATs 98s 87s 76s A4s']]},
-  {pid:'bb-utg', g:'BBディフェンス', name:'BB vs UTGオープン', rakes:['nl10'], t:T_3B,
-   desc:'BBが、UTGの2.5bbオープンに対してコール／3BETする手。それ以外はフォールド。',
-   layers:[['c','22-JJ A9s-AQs A3s A2s K9s-KQs Q9s-QJs J9s JTs T8s T9s 97s 98s 87s 86s 76s 65s 54s AQo AJo ATo KQo KJo QJo'],['b','A5s A4s'],['v','QQ+ AKs AKo']],
-   nl10:[['','22 A3s A2s K9s Q9s J9s T8s 97s 86s 54s ATo KJo A4s']]},
-  {pid:'bb-co', g:'BBディフェンス', name:'BB vs COオープン', t:T_3B,
-   desc:'BBが、COの2.5bbオープンに対してコール／3BETする手。それ以外はフォールド。',
-   layers:[['c','22-TT A6s-AJs K7s-KQs Q8s-QJs J8s-JTs T8s T9s 97s 98s 86s 87s 75s 76s 64s 65s 54s AQo AJo ATo A9o KQo KJo KTo QJo QTo JTo'],['b','A5s-A2s K9s 76s'],['v','JJ+ AQs+ AKo']],
-   nl10:[['','22 33 A6s A7s K7s K8s Q8s J8s T8s 97s 86s 75s 64s 54s A9o KTo QTo JTo A2s A3s']]},
-  {pid:'bb-btn', g:'BBディフェンス', name:'BB vs BTNオープン', t:T_3B,
-   desc:'BBが、BTNの2.5bbオープンに対してコール／3BETする手。BTNは広いので、BBも広く守ります。',
-   layers:[['c','22-99 A2s-ATs K3s-KQs Q5s-QJs J6s-JTs T6s-T9s 96s 97s 98s 85s 86s 87s 74s 75s 76s 63s 64s 65s 53s 54s 43s A2o-AJo K7o-KQo Q8o-QJo J8o-JTo T8o T9o 97o 98o 87o 76o'],['b','A5s-A2s K9s 76s 65s 54s'],['v','TT+ AJs+ AQo+']],
-   nl10:[['','22 33 K3s K4s K5s Q5s Q6s J6s J7s T6s T7s 96s 85s 74s 63s 53s 43s A2o A3o A4o K7o Q8o J8o T8o 97o 87o 76o A2s 54s']]},
-  {pid:'bb-sb', g:'BBディフェンス', name:'BB vs SBオープン', t:T_3B,
-   desc:'BBが、SBの3bbレイズに対してコール／3BETする手。SBは広いので、BBはかなり広く守ります。',
-   layers:[['c','22-99 A2s-ATs K2s-KQs Q2s-QJs J4s-JTs T6s-T9s 95s-98s 84s-87s 74s-76s 63s-65s 53s 54s 43s A2o-AJo K5o-KQo Q7o-QJo J7o-JTo T7o-T9o 97o 98o 86o 87o 76o 65o'],['b','A5s-A2s K9s Q9s J9s 76s 65s'],['v','TT+ AJs+ AQo+']],
-   nl10:[['','Q2s Q3s J4s J5s T6s 95s 84s 74s 63s 53s 43s A2o A3o K5o K6o Q7o Q8o J7o J8o T7o 97o 86o 76o 65o A2s']]}
 ];
 const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
 function makeFromPreset(p, rake){
-  const cells = p.cells ? JSON.parse(JSON.stringify(p.cells)) : {};
-  if (p.layers) p.layers.forEach(([k, s]) => expand(s).forEach(h => { cells[h] = k; }));
-  if (rake === 'nl10' && p.nl10) p.nl10.forEach(([k, s]) => expand(s).forEach(h => { if (k) cells[h] = k; else delete cells[h]; }));
-  const now = isoNow();
+  const cells = JSON.parse(JSON.stringify(p.cells)), now = isoNow();
   return {id: uuid(), pid: p.pid + '-' + rake, g: p.g, name: p.name, rake,
-    desc: p.desc + (p.cells ? '' : '\n' + NOTE_APPROX + (rake === 'nl10' ? '\n' + NOTE_NL10 : '')),
+    desc: p.desc,
     cats: catsFrom(p.t), cells, createdAt: now, updatedAt: now};
 }
 function seedPresets(cur){
@@ -876,9 +822,10 @@ function sanitizeChart(c){
   const now = isoNow(), ok = s => typeof s === 'string' && !isNaN(Date.parse(s));
   const created = ok(c.createdAt) ? c.createdAt : now;
   return {id: str(c.id, 60) || uuid(), pid: str(c.pid, 40), g: str(c.g, 14) || 'マイ表', name: str(c.name, 40) || '名称なし',
-    rake: c.rake in RAKE ? c.rake : 'nr', desc: typeof c.desc === 'string' ? c.desc.replace(NOTE_NL10_OLD, NOTE_NL10).slice(0, 800) : '',
+    rake: c.rake in RAKE ? c.rake : 'nr', desc: typeof c.desc === 'string' ? c.desc.slice(0, 800) : '',
     cats, cells, createdAt: created, updatedAt: ok(c.updatedAt) ? c.updatedAt : created};
 }
+const RETIRED = new Set(['rfi','3b-btn-co','3b-sb-btn','3b-btn-utg','bb-utg','bb-co','bb-btn','bb-sb'].flatMap(k => [k + '-nr', k + '-nl10']));
 function loadRanges(){
   let raw = null;
   try { raw = localStorage.getItem(RKEY); } catch(e) { return []; }
@@ -887,7 +834,16 @@ function loadRanges(){
     try { localStorage.setItem(RKEY, JSON.stringify(s)); } catch(e) {}
     return s;
   }
-  try { const a = JSON.parse(raw); if (Array.isArray(a)) return a.map(sanitizeChart).filter(Boolean); } catch(e) {}
+  try {
+    const a = JSON.parse(raw);
+    if (Array.isArray(a)){
+      const list = a.map(sanitizeChart).filter(Boolean);
+      // 以前の初期の表（GTO Wizardの値でないもの）は、手を加えていなければ消す（塗り替えたものは残す）
+      const keep = list.filter(c => !(RETIRED.has(c.pid) && c.updatedAt === c.createdAt));
+      if (keep.length !== list.length){ try { localStorage.setItem(RKEY, JSON.stringify(keep)); } catch(e) {} }
+      return keep;
+    }
+  } catch(e) {}
   try { localStorage.setItem(RKEY + '_corrupt', raw); } catch(e) {}
   return [];
 }
