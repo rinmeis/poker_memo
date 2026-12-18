@@ -363,7 +363,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.2.3';
+const VERSION = 'ver.1.2.4';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -734,7 +734,7 @@ function mutateTags(fn, doneMsg){
 // データ: 表 = {id, pid, g(グループ名), name, rake('nr'|'nl10'), desc, cats:[{id,n,s,c}], cells:{'AKs':catId,...}, createdAt, updatedAt}
 // セルに入っていない手 = フォールド。1つの手には1つの区分だけ
 const RKEY = 'pm_ranges', RVKEY = 'pm_range_view';
-const RAKE = {nr:'ノーレーキ', nl10:'NL10'};
+const RAKE = {nr:'ノーレーキ', nl10:'GGR&G'};  // nl10 は保存データ上の名前（以前の表示名はNL10）。画面の表示名だけGGR&Gにした
 const PALETTE = ['#B03A2E','#D9822B','#E8C547','#2E8B57','#2F6DB5','#7D4FB5','#C2478A','#2A9D9D','#7A8B99','#8C5A2B'];
 const handName = (i, j) => i === j ? RANKS[i] + RANKS[j] : i < j ? RANKS[i] + RANKS[j] + 's' : RANKS[j] + RANKS[i] + 'o';
 const HANDS = new Set();
@@ -767,7 +767,8 @@ function expand(str){
 const T_RFI = [['u','UTG','U','#B03A2E'],['h','HJ','H','#D9822B'],['c','CO','C','#E8C547'],['b','BTN','B','#2E8B57'],['s','SB','S','#2F6DB5']];
 const T_3B = [['v','3BETバリュー','V','#B03A2E'],['b','3BETブラフ','B','#D9822B'],['c','コール','C','#2E8B57']];
 const NOTE_APPROX = '一般的な6max・100bbのレンジをもとにした目安です（ソルバーの出力そのものではありません）。自分用に塗り替えて使ってください。';
-const NOTE_NL10 = 'NL10のレーキを見込んで、ノーレーキよりやや狭くしています。';
+const NOTE_NL10 = 'GGR&Gのレーキを見込んで、ノーレーキよりやや狭くしています（目安）。';
+const NOTE_NL10_OLD = 'NL10のレーキを見込んで、ノーレーキよりやや狭くしています。';
 const PRESETS = [
   {pid:'rfi-gw', g:'オープン（RFI）', name:'オープンレンジ GTO Wizard 6max', rakes:['nr'], t:T_RFI,
    desc:'GTO Wizard の画面（6Max cEV・100bb・UTG〜BTNは2.5xオープン、SBは3.5xレイズかコール）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。色は「そのポジションで新しく足される手」で、HJなら、UTGの色とHJの色の手がオープンです（累計）。SBの色は、BTNのレンジにない手のうちSBが参加する手で、レイズかコールかは区別しません（SBの広がった部分は、ほぼコールです）。混合のマスは、たとえばA2s＝UTG 67%＋HJ 33%なら、UTGでは67%、HJ以降は100%オープンの意味です。',
@@ -776,6 +777,9 @@ const PRESETS = [
  t:[['r','3.5xレイズ','R','#B03A2E'],['c','リンプ','L','#2E8B57']],
    desc:'GTO Wizard の画面（6Max cEV・100bb）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。全員フォールドでSBに回ってきた時の、3.5xレイズとリンプ（BBに合わせてコール）の頻度です。塗っていないマスはフォールドです。「オープンレンジ GTO Wizard」のSBの色は、この2つを合わせた手です。',
    cells:{"AA":{"r":53,"c":47},"AKs":"r","AQs":{"r":96,"c":4},"AJs":"r","ATs":"r","A9s":{"r":95,"c":5},"A8s":{"r":78,"c":22},"A7s":{"r":38,"c":62},"A6s":"c","A5s":{"r":57,"c":43},"A4s":{"r":14,"c":86},"A3s":"c","A2s":"c","AKo":{"r":35,"c":65},"KK":{"r":42,"c":58},"KQs":{"r":76,"c":24},"KJs":"r","KTs":{"r":95,"c":5},"K9s":{"r":39,"c":61},"K8s":"c","K7s":{"r":10,"c":90},"K6s":"c","K5s":{"r":20,"c":80},"K4s":{"r":9,"c":91},"K3s":{"r":36,"c":64},"K2s":{"r":42,"c":58},"AQo":{"r":43,"c":57},"KQo":{"r":32,"c":68},"QQ":{"r":53,"c":47},"QJs":{"r":90,"c":10},"QTs":{"r":57,"c":43},"Q9s":{"r":7,"c":93},"Q8s":{"r":12,"c":88},"Q7s":{"r":12,"c":88},"Q6s":{"r":51,"c":49},"Q5s":{"r":36,"c":64},"Q4s":{"r":30,"c":70},"Q3s":{"r":37,"c":63},"Q2s":{"r":66,"c":34},"AJo":{"r":26,"c":74},"KJo":{"r":16,"c":84},"QJo":{"r":14,"c":86},"JJ":{"r":47,"c":53},"JTs":{"r":96,"c":4},"J9s":{"r":28,"c":72},"J8s":{"r":19,"c":81},"J7s":{"r":31,"c":69},"J6s":{"r":43,"c":57},"J5s":{"r":54,"c":46},"J4s":{"r":40,"c":60},"J3s":{"r":21,"c":79},"J2s":{"r":32,"c":68},"ATo":{"r":28,"c":72},"KTo":{"r":15,"c":85},"QTo":{"r":21,"c":79},"JTo":{"r":9,"c":91},"TT":{"r":54,"c":46},"T9s":{"r":53,"c":47},"T8s":{"r":5,"c":95},"T7s":{"r":5,"c":95},"T6s":{"r":51,"c":49},"T5s":{"r":77,"c":23},"T4s":{"r":4,"c":96},"T3s":"c","T2s":"c","A9o":{"r":40,"c":60},"K9o":{"r":47,"c":53},"Q9o":{"r":41,"c":59},"J9o":{"r":39,"c":61},"T9o":{"r":28,"c":72},"99":{"r":41,"c":59},"98s":{"r":4,"c":96},"97s":{"r":40,"c":60},"96s":{"r":35,"c":65},"95s":{"r":45,"c":55},"94s":"c","93s":"c","92s":"c","A8o":{"r":46,"c":54},"K8o":{"r":35,"c":65},"Q8o":{"r":7,"c":93},"J8o":{"r":12,"c":88},"T8o":{"r":37,"c":63},"98o":{"r":30,"c":70},"88":{"r":41,"c":59},"87s":{"r":11,"c":89},"86s":{"r":28,"c":72},"85s":{"r":33,"c":67},"84s":"c","A7o":{"r":48,"c":52},"K7o":{"r":10,"c":90},"Q7o":"c","J7o":"c","T7o":"c","97o":"c","87o":{"r":35,"c":65},"77":{"r":34,"c":66},"76s":{"r":40,"c":60},"75s":{"r":32,"c":68},"74s":{"r":65,"c":35},"73s":"c","A6o":{"r":21,"c":79},"K6o":{"r":11,"c":89},"Q6o":"c","J6o":{"c":5},"T6o":{"c":12},"96o":{"c":35},"86o":{"c":95},"76o":{"r":17,"c":83},"66":{"r":34,"c":66},"65s":{"r":48,"c":52},"64s":{"r":30,"c":70},"63s":{"r":36,"c":64},"A5o":{"r":31,"c":69},"K5o":"c","Q5o":"c","J5o":{"c":10},"75o":{"c":19},"65o":"c","55":{"r":34,"c":66},"54s":{"r":59,"c":41},"53s":{"r":30,"c":70},"52s":"c","A4o":{"r":39,"c":61},"K4o":"c","54o":{"c":69},"44":{"r":28,"c":72},"43s":{"r":54,"c":46},"42s":"c","A3o":"c","K3o":{"c":84},"33":{"r":26,"c":74},"A2o":"c","22":{"r":13,"c":87}}},
+  {pid:'rfi-gw', g:'オープン（RFI）', name:'オープンレンジ GTO Wizard 6max', rakes:['nl10'], t:T_RFI,
+   desc:'GTO Wizard の GG Rush & Cash 版（6Max GG R&C・100bb・UTG〜BTNは2.5xオープン、SBは3.5xレイズ）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。色は「そのポジションで新しく足される手」で、HJなら、UTGの色とHJの色の手がオープンです（累計）。SBはレイズだけで、BTNより少し狭いため、SBの色は「BTNのレンジにない手のうちSBがレイズする手」（0.4%ほど）だけです。BTNのレンジでもSBはレイズしない手（2.4%ほど）は、BTNの色のままです。SB自身のレンジは43.9%です。混合のマスは、たとえばUTG 50%＋HJ 50%なら、UTGでは50%、HJ以降は100%オープンの意味です。',
+   cells:{"AA":"u","AKs":"u","AQs":"u","AJs":"u","ATs":"u","A9s":"u","A8s":"u","A7s":"u","A6s":"u","A5s":"u","A4s":"u","A3s":"u","A2s":"u","AKo":"u","KK":"u","KQs":"u","KJs":"u","KTs":"u","K9s":"u","K8s":"u","K7s":{"u":65,"h":35},"K6s":"h","K5s":{"u":80,"h":20},"K4s":{"h":59,"c":41},"K3s":"c","K2s":{"c":24,"b":76},"AQo":"u","KQo":"u","QQ":"u","QJs":"u","QTs":"u","Q9s":"u","Q8s":{"h":61,"c":39},"Q7s":"c","Q6s":"c","Q5s":{"c":59,"b":41},"Q4s":"b","Q3s":"b","Q2s":"b","AJo":"u","KJo":"u","QJo":{"u":53,"h":47},"JJ":"u","JTs":"u","J9s":{"u":39,"h":61},"J8s":"c","J7s":{"c":41,"b":59},"J6s":"b","J5s":"b","J4s":"b","ATo":"u","KTo":{"u":71,"h":29},"QTo":{"u":4,"h":81,"c":15},"JTo":{"h":28,"c":72},"TT":"u","T9s":"u","T8s":{"h":89,"c":11},"T7s":{"c":49,"b":51},"T6s":"b","T5s":{"b":89},"A9o":"h","K9o":"c","Q9o":"b","J9o":"b","T9o":{"c":4,"b":96},"99":"u","98s":{"u":9,"h":39,"c":52},"97s":"c","96s":"b","95s":{"s":13},"A8o":{"h":20,"c":80},"K8o":"b","Q8o":{"b":35},"J8o":{"b":46},"T8o":{"b":93},"98o":{"b":71,"s":24},"88":"u","87s":{"u":17,"h":8,"c":61,"b":14},"86s":"b","85s":{"b":51,"s":49},"A7o":{"c":88,"b":12},"K7o":{"b":90},"77":"u","76s":{"u":23,"h":4,"c":31,"b":42},"75s":"b","A6o":"b","66":{"u":69,"h":31},"65s":{"u":53,"h":1,"c":24,"b":22},"64s":"b","A5o":{"h":35,"c":65},"55":{"u":54,"h":46},"54s":{"u":35,"h":9,"c":23,"b":33},"53s":{"b":9},"A4o":"b","44":{"u":15,"h":13,"c":72},"A3o":"b","33":{"u":5,"h":14,"c":27,"b":54},"A2o":{"b":32},"22":{"c":13,"b":87}}},
   {pid:'3b-btn-co', g:'3BET・コール', name:'BTN vs COオープン', t:T_3B,
    desc:'BTNが、COの2.5bbオープンに対して3BETする手とコールする手。それ以外はフォールド。',
    layers:[['c','22-JJ ATs-AQs A9s KTs-KQs QTs-QJs JTs T9s 98s 87s 76s 65s AQo AJo KQo'],['b','A5s-A2s K9s'],['v','QQ+ AKs AKo']],
@@ -860,7 +864,7 @@ function sanitizeChart(c){
   const now = isoNow(), ok = s => typeof s === 'string' && !isNaN(Date.parse(s));
   const created = ok(c.createdAt) ? c.createdAt : now;
   return {id: str(c.id, 60) || uuid(), pid: str(c.pid, 40), g: str(c.g, 14) || 'マイ表', name: str(c.name, 40) || '名称なし',
-    rake: c.rake in RAKE ? c.rake : 'nr', desc: typeof c.desc === 'string' ? c.desc.slice(0, 800) : '',
+    rake: c.rake in RAKE ? c.rake : 'nr', desc: typeof c.desc === 'string' ? c.desc.replace(NOTE_NL10_OLD, NOTE_NL10).slice(0, 800) : '',
     cats, cells, createdAt: created, updatedAt: ok(c.updatedAt) ? c.updatedAt : created};
 }
 function loadRanges(){
@@ -898,7 +902,7 @@ function stats(c){
 function renderRanges(){
   const list = RC.filter(c => RS.rake === 'all' || c.rake === RS.rake);
   $('#r-count').textContent = `${list.length}表`;
-  $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','NL10']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
+  $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
   const groups = new Map();
   list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
   $('#r-items').innerHTML = list.length ? [...groups.entries()].map(([g, cs]) =>
@@ -909,7 +913,7 @@ function renderRanges(){
         const m = cellMix(c, handName(i, j)), top = Object.keys(m).sort((a, b) => m[b] - m[a])[0], x = top && catOf(c, top);   // 混合のマスは、いちばん割合の大きい区分の色
         th += `<span${x ? ` style="background:${x.c}"` : ''}></span>`;
       }
-      return `<button class="rcard" data-a="r-open" data-id="${esc(c.id)}"><div class="th">${th}</div><div class="rc-main"><div class="rc-name">${esc(c.name)} <span class="rk${c.rake === 'nl10' ? ' nl' : ''}">${RAKE[c.rake]}</span></div>` +
+      return `<button class="rcard" data-a="r-open" data-id="${esc(c.id)}"><div class="th">${th}</div><div class="rc-main"><div class="rc-name">${esc(c.name)} <span class="rk${c.rake === 'nl10' ? ' nl' : ''}">${esc(RAKE[c.rake])}</span></div>` +
         `<div class="rc-meta">${c.cats.map(x => `<span><i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${pct(s.t[x.id] || 0)}</span>`).join('')}${c.cats.length > 1 ? `<span>計 ${pct(s.all)}</span>` : ''}</div></div></button>`;
     }).join('')).join('') :
     `<div class="empty-msg">${RC.length ? 'この条件の表はありません' : 'まだ表がありません<br>右上の＋で作れます'}</div>`;
@@ -1041,7 +1045,7 @@ gridEl.addEventListener('pointercancel', endPaint);
 let rcs = null;
 const segHtml = (act, items, cur) => items.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-a="${act}" data-v="${k}">${l}</button>`).join('');
 function renderRcSheet(){
-  $('#rc-rake').innerHTML = segHtml('rc-rake', [['nr','ノーレーキ'],['nl10','NL10']], rcs.rake);
+  $('#rc-rake').innerHTML = segHtml('rc-rake', [['nr','ノーレーキ'],['nl10','GGR&amp;G']], rcs.rake);
   $('#rc-tpl').innerHTML = segHtml('rc-tpl', [['blank','空の表'],['rfi','オープン用'],['3b','3BET用']], rcs.tpl);
 }
 function openRcSheet(mode){
