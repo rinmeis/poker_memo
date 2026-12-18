@@ -118,7 +118,7 @@ textarea.body:focus{border-color:var(--gold)}
 .ft{display:flex;gap:10px;padding:10px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 16px);border-top:1px solid var(--line);background:var(--bg);flex:none}
 .ft .btn{flex:1}
 
-.nav{display:grid;grid-template-columns:1fr 1.2fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);flex:none}
+.nav{display:grid;grid-template-columns:1fr 1.2fr 1fr 1fr;border-top:1px solid var(--line);background:var(--bg);padding:6px calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px);flex:none}
 .nav button{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted);border-radius:12px}
 .nav button.on{color:var(--gold)}
 .nav button.plus{color:#1a1405}
@@ -137,6 +137,47 @@ textarea.body:focus{border-color:var(--gold)}
 .grp-tools{display:flex;gap:8px;margin-top:4px}
 .grp-tools button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
 .grp-tools button.del{color:var(--danger)}
+
+/* ---- レンジ表 ---- */
+.seg.c2{grid-template-columns:repeat(2,1fr)}
+.seg.c3{grid-template-columns:repeat(3,1fr)}
+.scroll.w{padding-left:calc(env(safe-area-inset-left) + 8px);padding-right:calc(env(safe-area-inset-right) + 8px)}
+.fld{width:100%;min-height:44px;padding:0 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:16px;outline:none}
+.fld:focus{border-color:var(--gold)}
+.rcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.rcard:active{background:var(--panel2)}
+.rc-main{flex:1;min-width:0}
+.rc-name{font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
+.rc-meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.rk{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.12);vertical-align:1px;white-space:nowrap}
+.rk.nl{background:rgba(226,180,85,.22);color:var(--gold)}
+.th{display:grid;grid-template-columns:repeat(13,5px);gap:1px;flex:none}
+.th span{width:5px;height:5px;background:rgba(255,255,255,.1)}
+.rctl{display:flex;gap:8px;margin-bottom:6px}
+.rctl .seg{flex:1;min-width:0}
+.rctl .seg button{font-size:13px}
+.lg{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.cchip{min-height:44px;padding:0 11px;border-radius:22px;background:var(--panel);border:2px solid var(--line);display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.cchip em{font-style:normal;color:var(--muted);font-size:12px}
+.cchip.on{border-color:var(--gold)}
+.cchip.edit{border-style:dashed;color:var(--gold)}
+.rg{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rg.edit{touch-action:none}
+.rg div{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;border-radius:3px;background:rgba(255,255,255,.06);color:var(--muted);font-size:clamp(9px,2.8vw,12px);font-weight:700;overflow:hidden}
+.rg div span{font-weight:400;font-size:.85em}
+.rg div.sel{outline:2px solid var(--face);outline-offset:-2px;position:relative}
+.rinfo{min-height:44px;margin:10px 4px 0;font-size:14px;line-height:1.6}
+.rsum,.rdesc{margin:6px 4px 0;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+.rc-tools{display:flex;gap:8px;margin-top:18px}
+.rc-tools .btn{flex:1;padding:0 6px;font-size:13px}
+.ce-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ce-row .sw{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);flex:none}
+.ce-row input{min-height:44px;min-width:0;padding:0 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:16px;outline:none}
+.ce-row input:focus{border-color:var(--gold)}
+.ce-row .ce-s{width:58px;text-align:center}
+.ce-row .ce-n{flex:1}
+.hint{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.6}
 
 .bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
 .sheet{width:100%;max-width:560px;max-height:92vh;max-height:92dvh;background:var(--panel);border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom);animation:up .22s ease-out}
@@ -218,6 +259,39 @@ textarea.body:focus{border-color:var(--gold)}
     </div>
     <nav class="nav" id="nav-tags"></nav>
   </section>
+
+  <section class="screen" id="s-ranges" hidden>
+    <header class="hd">
+      <div class="grow"><h1>レンジ表</h1><p class="sub" id="r-count"></p></div>
+      <button class="ib" data-a="r-new" aria-label="新しい表を作る"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </header>
+    <div class="scroll">
+      <div class="chips" id="r-rake"></div>
+      <div id="r-items"></div>
+      <div class="menu-b" style="padding:6px 0 0">
+        <button class="btn ghost" data-a="r-seed">初期の表を追加（足りないものだけ）</button>
+        <p>初期の表は、一般的な6max・100bbのレンジをもとにした目安です。消してしまったり、塗り替えてしまった時は、表を削除してからこのボタンで戻せます。</p>
+      </div>
+    </div>
+    <nav class="nav" id="nav-ranges"></nav>
+  </section>
+
+  <section class="screen" id="s-chart" hidden>
+    <header class="hd">
+      <button class="ib" data-a="r-back" aria-label="戻る"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="grow"><h1 id="c-title" style="font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></h1><p class="sub" id="c-sub"></p></div>
+      <button class="ib" data-a="r-undo" id="c-undo" hidden aria-label="ひとつ戻す"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+      <button class="ib" data-a="r-menu" aria-label="表の設定"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+    </header>
+    <div class="scroll w" id="c-scroll">
+      <div class="rctl"><div class="seg c2" id="c-mode"></div><div class="seg c2" id="c-label"></div></div>
+      <div class="lg" id="c-lg"></div>
+      <div class="rg" id="c-grid"></div>
+      <p class="rinfo" id="c-info"></p>
+      <p class="rsum" id="c-sum"></p>
+      <p class="rdesc" id="c-desc"></p>
+    </div>
+  </section>
 </div>
 
 <div class="bg" id="sheet-bg" hidden>
@@ -237,8 +311,37 @@ textarea.body:focus{border-color:var(--gold)}
       <button class="btn primary" data-a="export">データを書き出す（JSON）</button>
       <button class="btn ghost" data-a="import">データを読み込む（JSON）</button>
       <p id="menu-ver" style="text-align:center"></p>
-      <p>メモはこの端末のブラウザ内にだけ保存されます。端末やブラウザのデータを消すとメモも消えるので、ときどき書き出して保管してください。読み込みは今あるメモに追加・更新する形で、消えることはありません。</p>
+      <p>メモとレンジ表は、この端末のブラウザ内にだけ保存されます。端末やブラウザのデータを消すと一緒に消えるので、ときどき書き出して保管してください。読み込みは今あるデータに追加・更新する形で、消えることはありません。</p>
     </div>
+  </div>
+</div>
+
+<div class="bg" id="rc-bg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sh-h"><h3 id="rc-title"></h3><button class="ib" data-a="rc-close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b">
+      <h2 class="lb" style="margin-top:4px">名前</h2>
+      <input class="fld" id="rc-name" type="text" maxlength="40" autocomplete="off" enterkeyhint="done">
+      <h2 class="lb">レーキ</h2>
+      <div class="seg c2" id="rc-rake"></div>
+      <div id="rc-tplbox"><h2 class="lb">最初の区分</h2><div class="seg c3" id="rc-tpl"></div></div>
+      <h2 class="lb">メモ（任意）</h2>
+      <textarea class="body" id="rc-desc" style="min-height:90px" placeholder="例：2.5bbオープンに対して"></textarea>
+      <div class="rc-tools" id="rc-tools"><button class="btn ghost" data-a="rc-copy">複製</button><button class="btn ghost" data-a="rc-clear">全マスを消す</button><button class="btn danger" data-a="rc-del">削除</button></div>
+    </div>
+    <div class="sh-f"><button class="btn ghost" data-a="rc-close">キャンセル</button><button class="btn primary" data-a="rc-ok">決定</button></div>
+  </div>
+</div>
+
+<div class="bg" id="ce-bg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sh-h"><h3>区分を編集</h3><button class="ib" data-a="ce-close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b">
+      <p class="hint">左から、色（タップで変更）・マスに出る短い文字・名前です。×で区分を削除します。</p>
+      <div id="ce-list"></div>
+      <button class="btn ghost" data-a="ce-add" style="width:100%">＋ 区分を追加</button>
+    </div>
+    <div class="sh-f"><button class="btn ghost" data-a="ce-close">キャンセル</button><button class="btn primary" data-a="ce-ok">決定</button></div>
   </div>
 </div>
 
@@ -255,7 +358,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.1.2';
+const VERSION = 'ver.1.2.0';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -340,9 +443,10 @@ const ico = {
   list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
   plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   tag:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1" fill="currentColor"/></svg>',
+  grid:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg>',
   chev:'<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
 };
-const navHtml = act => `<button class="${act==='list'?'on':''}" data-a="go-list">${ico.list}<span>一覧</span></button><button class="plus" data-a="new"><span class="pl">${ico.plus}</span><span>新規メモ</span></button><button class="${act==='tags'?'on':''}" data-a="go-tags">${ico.tag}<span>タグ別</span></button>`;
+const navHtml = act => `<button class="${act==='list'?'on':''}" data-a="go-list">${ico.list}<span>一覧</span></button><button class="plus" data-a="new"><span class="pl">${ico.plus}</span><span>新規メモ</span></button><button class="${act==='tags'?'on':''}" data-a="go-tags">${ico.tag}<span>タグ別</span></button><button class="${act==='ranges'?'on':''}" data-a="go-ranges">${ico.grid}<span>レンジ</span></button>`;
 const chip = (cls, a, v, html) => `<button class="chip ${cls}" data-a="${a}" data-v="${esc(v)}">${html}</button>`;
 const streetChips = () => [['all','すべて'], ...STREETS].map(([k,l]) => chip(F.street===k?'on':'', 'f-street', k, esc(l))).join('');
 
@@ -552,19 +656,21 @@ function show(name){
   screen = name;
   if (name === 'list') renderList();
   if (name === 'tags') renderTags();
-  ['list','edit','tags'].forEach(n => $('#s-' + n).hidden = n !== name);
+  if (name === 'ranges') renderRanges();
+  if (name === 'chart') renderChart();
+  ['list','edit','tags','ranges','chart'].forEach(n => $('#s-' + n).hidden = n !== name);
   if (name !== 'edit') markNoteOverflow();
 }
 const refresh = () => { if (screen === 'list') renderList(); else if (screen === 'tags') renderTags(); };
 
 /* ---------- バックアップ ---------- */
 function openMenu(){
-  $('#menu-info').textContent = `現在 ${notes.length}件のメモを保存中です。`;
+  $('#menu-info').textContent = `現在 メモ${notes.length}件・レンジ表${RC.length}件を保存中です。`;
   $('#menu-ver').textContent = VERSION;
   $('#menu-bg').hidden = false;
 }
 async function exportJson(){
-  const data = JSON.stringify({app:'poker_memo', version:1, exportedAt:isoNow(), notes}, null, 2);
+  const data = JSON.stringify({app:'poker_memo', version:2, exportedAt:isoNow(), notes, ranges:RC}, null, 2);
   const d = new Date(), p = n => String(n).padStart(2,'0');
   const name = `poker_memo_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
   const file = new File([data], name, {type:'application/json'});
@@ -582,20 +688,29 @@ async function importJson(file){
   try { data = JSON.parse(await file.text()); } catch(e) { toast('読み込めませんでした（JSONファイルではありません）'); return; }
   const arr = Array.isArray(data) ? data : data && Array.isArray(data.notes) ? data.notes : null;
   const inc = arr ? arr.map(sanitize).filter(Boolean) : [];
-  if (!inc.length){ toast('読み込めるメモが見つかりませんでした'); return; }
-  const map = new Map(notes.map(n => [n.id, n]));
-  let add = 0, upd = 0;
-  inc.forEach(n => {
-    const o = map.get(n.id);
-    if (!o){ add++; map.set(n.id, n); }
-    else if (Date.parse(n.updatedAt) > Date.parse(o.updatedAt)){ upd++; map.set(n.id, n); }
-  });
-  if (!add && !upd){ toast('新しいメモはありませんでした'); return; }
-  if (!(await ask({msg:`${inc.length}件のうち、新規${add}件・更新${upd}件を取り込みます。今あるメモは消えません。`, ok:'取り込む'}))) return;
-  const prev = notes; notes = [...map.values()];
-  try { persist(); } catch(e) { notes = prev; toast('保存できませんでした'); return; }
+  const rarr = data && !Array.isArray(data) && Array.isArray(data.ranges) ? data.ranges : [];
+  const rinc = rarr.map(sanitizeChart).filter(Boolean);
+  if (!inc.length && !rinc.length){ toast('読み込めるメモ・レンジ表が見つかりませんでした'); return; }
+  const merge = (cur, list) => {
+    const map = new Map(cur.map(n => [n.id, n]));
+    let add = 0, upd = 0;
+    list.forEach(n => {
+      const o = map.get(n.id);
+      if (!o){ add++; map.set(n.id, n); }
+      else if (Date.parse(n.updatedAt) > Date.parse(o.updatedAt)){ upd++; map.set(n.id, n); }
+    });
+    return {all:[...map.values()], add, upd};
+  };
+  const m = merge(notes, inc), r = merge(RC, rinc);
+  if (!m.add && !m.upd && !r.add && !r.upd){ toast('新しいデータはありませんでした'); return; }
+  const lines = [];
+  if (inc.length) lines.push(`メモ：新規${m.add}件・更新${m.upd}件`);
+  if (rinc.length) lines.push(`レンジ表：新規${r.add}件・更新${r.upd}件`);
+  if (!(await ask({msg:`${lines.join('\n')}\nを取り込みます。今あるデータは消えません。`, ok:'取り込む'}))) return;
+  const prev = notes, prevR = RC; notes = m.all; RC = r.all;
+  try { persist(); saveRangesRaw(); } catch(e) { notes = prev; RC = prevR; toast('保存できませんでした'); return; }
   $('#menu-bg').hidden = true; refresh();
-  toast(`取り込みました（新規${add}件・更新${upd}件）`);
+  toast(`取り込みました（${lines.join('、')}）`);
 }
 $('#imp').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importJson(f); });
 
@@ -610,12 +725,415 @@ function mutateTags(fn, doneMsg){
   toast(doneMsg); return true;
 }
 
+/* ---------- レンジ表 ---------- */
+// データ: 表 = {id, pid, g(グループ名), name, rake('nr'|'nl10'), desc, cats:[{id,n,s,c}], cells:{'AKs':catId,...}, createdAt, updatedAt}
+// セルに入っていない手 = フォールド。1つの手には1つの区分だけ
+const RKEY = 'pm_ranges', RVKEY = 'pm_range_view';
+const RAKE = {nr:'ノーレーキ', nl10:'NL10'};
+const PALETTE = ['#B03A2E','#D9822B','#E8C547','#2E8B57','#2F6DB5','#7D4FB5','#C2478A','#2A9D9D','#7A8B99','#8C5A2B'];
+const handName = (i, j) => i === j ? RANKS[i] + RANKS[j] : i < j ? RANKS[i] + RANKS[j] + 's' : RANKS[j] + RANKS[i] + 'o';
+const HANDS = new Set();
+for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) HANDS.add(handName(i, j));
+const combosOf = h => h.length === 2 ? 6 : h[2] === 's' ? 4 : 12;
+const pct = n => (Math.round(n / 1326 * 1000) / 10).toFixed(1) + '%';
+const textOn = c => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150 ? '#1a1405' : '#fff'; };
+
+// 「66+」「A2s+」「A5s-A2s」「T9s-65s」「AKo」のような書き方を、手の名前の一覧にする
+function expand(str){
+  const R = '[AKQJT2-9]', ri = ch => RANKS.indexOf(ch), out = [];
+  const add = (a, b, t) => out.push(a === b ? RANKS[a] + RANKS[a] : RANKS[Math.min(a,b)] + RANKS[Math.max(a,b)] + t);
+  str.split(/\s+/).filter(Boolean).forEach(tok => {
+    let m;
+    if ((m = tok.match(new RegExp(`^(${R})\\1\\+$`)))){ for (let i = ri(m[1]); i >= 0; i--) add(i, i, ''); }
+    else if ((m = tok.match(new RegExp(`^(${R})\\1-(${R})\\2$`)))){ const a = ri(m[1]), b = ri(m[2]); for (let i = Math.min(a,b); i <= Math.max(a,b); i++) add(i, i, ''); }
+    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so])\\+$`)))){ const a = ri(m[1]); for (let j = ri(m[2]); j > a; j--) add(a, j, m[3]); }
+    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so])-(${R})(${R})\\3$`)))){
+      const a1 = ri(m[1]), b1 = ri(m[2]), a2 = ri(m[4]), b2 = ri(m[5]);
+      if (a1 === a2) for (let j = Math.min(b1,b2); j <= Math.max(b1,b2); j++) add(a1, j, m[3]);
+      else { const g = b1 - a1; for (let a = Math.min(a1,a2); a <= Math.max(a1,a2); a++) add(a, a + g, m[3]); }
+    }
+    else if ((m = tok.match(new RegExp(`^(${R})(${R})([so]?)$`)))) add(ri(m[1]), ri(m[2]), m[3]);
+    else throw new Error('レンジの書き方が違います: ' + tok);
+  });
+  return out;
+}
+
+/* 初期の表（一般的な6max・100bbの目安） */
+const T_RFI = [['u','UTG','U','#B03A2E'],['h','HJ','H','#D9822B'],['c','CO','C','#E8C547'],['b','BTN','B','#2E8B57'],['s','SB','S','#2F6DB5']];
+const T_3B = [['v','3BETバリュー','V','#B03A2E'],['b','3BETブラフ','B','#D9822B'],['c','コール','C','#2E8B57']];
+const NOTE_APPROX = '一般的な6max・100bbのレンジをもとにした目安です（ソルバーの出力そのものではありません）。自分用に塗り替えて使ってください。';
+const NOTE_NL10 = 'NL10のレーキを見込んで、ノーレーキよりやや狭くしています。';
+const PRESETS = [
+  {pid:'rfi', g:'オープン（RFI）', name:'オープンレンジ 6max', t:T_RFI,
+   desc:'2.5bbオープン。色は「そのポジションで新しく足される手」です。HJなら、UTGの色の手とHJの色の手がオープンです（累計）。SBはBBに対するレイズのみ（リンプなし）。',
+   layers:[['u','22+ ATs+ A9s A5s-A2s KTs+ QTs+ JTs T9s 98s 87s 76s AJo+ KQo'],
+           ['h','A8s-A6s K9s Q9s J9s 65s ATo KJo'],
+           ['c','K8s-K6s Q8s J8s T8s 97s 86s 75s 54s A9o KTo QJo QTo JTo'],
+           ['b','K5s-K2s Q7s-Q4s J7s-J6s T7s 96s 85s 64s 53s 43s A8o-A4o K9o Q9o J9o T9o 98o 87o'],
+           ['s','Q3s Q2s J5s T6s 95s 63s 52s A3o A2o K8o Q8o J8o T8o']],
+   nl10:[['h','22 33 A9s A3s A2s 98s'],['c','87s 76s A6s 65s J9s'],['b','K6s 75s 54s QTo A9o'],
+         ['','K3s K2s Q5s Q4s J6s T7s 85s 53s 43s A5o A4o Q3s Q2s J5s T6s 95s 63s 52s A3o A2o J8o T8o']]},
+  {pid:'3b-btn-co', g:'3BET・コール', name:'BTN vs COオープン', t:T_3B,
+   desc:'BTNが、COの2.5bbオープンに対して3BETする手とコールする手。それ以外はフォールド。',
+   layers:[['c','22-JJ ATs-AQs A9s KTs-KQs QTs-QJs JTs T9s 98s 87s 76s 65s AQo AJo KQo'],['b','A5s-A2s K9s'],['v','QQ+ AKs AKo']],
+   nl10:[['','22 33 A9s 65s A2s K9s']]},
+  {pid:'3b-sb-btn', g:'3BET・コール', name:'SB vs BTNオープン', t:T_3B,
+   desc:'SBが、BTNの2.5bbオープンに対して3BETする手とコールする手。SBは位置が不利なので、コールは少なめです。',
+   layers:[['c','55-99 AJs ATs KQs KJs QJs JTs T9s AQo'],['b','A5s-A2s K9s 87s 76s 65s'],['v','TT+ AQs+ AKo']],
+   nl10:[['','55 66 ATs T9s A2s A3s K9s 65s']]},
+  {pid:'3b-btn-utg', g:'3BET・コール', name:'BTN vs UTGオープン', t:T_3B,
+   desc:'BTNが、UTGの2.5bbオープンに対して3BETする手とコールする手。UTGは強いレンジなので、3BETは絞ります。',
+   layers:[['c','22-JJ ATs-AQs KQs QJs JTs T9s 98s 87s 76s AQo'],['b','A5s A4s'],['v','QQ+ AKs AKo']],
+   nl10:[['','22 33 44 ATs 98s 87s 76s A4s']]},
+  {pid:'bb-utg', g:'BBディフェンス', name:'BB vs UTGオープン', t:T_3B,
+   desc:'BBが、UTGの2.5bbオープンに対してコール／3BETする手。それ以外はフォールド。',
+   layers:[['c','22-JJ A9s-AQs A3s A2s K9s-KQs Q9s-QJs J9s JTs T8s T9s 97s 98s 87s 86s 76s 65s 54s AQo AJo ATo KQo KJo QJo'],['b','A5s A4s'],['v','QQ+ AKs AKo']],
+   nl10:[['','22 A3s A2s K9s Q9s J9s T8s 97s 86s 54s ATo KJo A4s']]},
+  {pid:'bb-co', g:'BBディフェンス', name:'BB vs COオープン', t:T_3B,
+   desc:'BBが、COの2.5bbオープンに対してコール／3BETする手。それ以外はフォールド。',
+   layers:[['c','22-TT A6s-AJs K7s-KQs Q8s-QJs J8s-JTs T8s T9s 97s 98s 86s 87s 75s 76s 64s 65s 54s AQo AJo ATo A9o KQo KJo KTo QJo QTo JTo'],['b','A5s-A2s K9s 76s'],['v','JJ+ AQs+ AKo']],
+   nl10:[['','22 33 A6s A7s K7s K8s Q8s J8s T8s 97s 86s 75s 64s 54s A9o KTo QTo JTo A2s A3s']]},
+  {pid:'bb-btn', g:'BBディフェンス', name:'BB vs BTNオープン', t:T_3B,
+   desc:'BBが、BTNの2.5bbオープンに対してコール／3BETする手。BTNは広いので、BBも広く守ります。',
+   layers:[['c','22-99 A2s-ATs K3s-KQs Q5s-QJs J6s-JTs T6s-T9s 96s 97s 98s 85s 86s 87s 74s 75s 76s 63s 64s 65s 53s 54s 43s A2o-AJo K7o-KQo Q8o-QJo J8o-JTo T8o T9o 97o 98o 87o 76o'],['b','A5s-A2s K9s 76s 65s 54s'],['v','TT+ AJs+ AQo+']],
+   nl10:[['','22 33 K3s K4s K5s Q5s Q6s J6s J7s T6s T7s 96s 85s 74s 63s 53s 43s A2o A3o A4o K7o Q8o J8o T8o 97o 87o 76o A2s 54s']]},
+  {pid:'bb-sb', g:'BBディフェンス', name:'BB vs SBオープン', t:T_3B,
+   desc:'BBが、SBの3bbレイズに対してコール／3BETする手。SBは広いので、BBはかなり広く守ります。',
+   layers:[['c','22-99 A2s-ATs K2s-KQs Q2s-QJs J4s-JTs T6s-T9s 95s-98s 84s-87s 74s-76s 63s-65s 53s 54s 43s A2o-AJo K5o-KQo Q7o-QJo J7o-JTo T7o-T9o 97o 98o 86o 87o 76o 65o'],['b','A5s-A2s K9s Q9s J9s 76s 65s'],['v','TT+ AJs+ AQo+']],
+   nl10:[['','Q2s Q3s J4s J5s T6s 95s 84s 74s 63s 53s 43s A2o A3o K5o K6o Q7o Q8o J7o J8o T7o 97o 86o 76o 65o A2s']]}
+];
+const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
+function makeFromPreset(p, rake){
+  const cells = {};
+  p.layers.forEach(([k, s]) => expand(s).forEach(h => { cells[h] = k; }));
+  if (rake === 'nl10') p.nl10.forEach(([k, s]) => expand(s).forEach(h => { if (k) cells[h] = k; else delete cells[h]; }));
+  const now = isoNow();
+  return {id: uuid(), pid: p.pid + '-' + rake, g: p.g, name: p.name, rake,
+    desc: p.desc + '\n' + NOTE_APPROX + (rake === 'nl10' ? '\n' + NOTE_NL10 : ''),
+    cats: catsFrom(p.t), cells, createdAt: now, updatedAt: now};
+}
+function seedPresets(cur){
+  const out = cur.slice();
+  PRESETS.forEach(p => ['nr','nl10'].forEach(r => { if (!out.some(c => c.pid === p.pid + '-' + r)) out.push(makeFromPreset(p, r)); }));
+  return out;
+}
+
+function sanitizeChart(c){
+  if (!c || typeof c !== 'object') return null;
+  const str = (s, n) => typeof s === 'string' ? s.trim().slice(0, n) : '';
+  const cats = [], ids = new Set();
+  (Array.isArray(c.cats) ? c.cats : []).slice(0, 10).forEach(x => {
+    if (!x || typeof x !== 'object') return;
+    let id = str(x.id, 20);
+    if (!id || ids.has(id)) id = 'k' + uuid().slice(0, 6);
+    ids.add(id);
+    const n = str(x.n, 16) || '区分';
+    cats.push({id, n, s: str(x.s, 3) || n.slice(0, 1), c: typeof x.c === 'string' && /^#[0-9a-f]{6}$/i.test(x.c) ? x.c : PALETTE[cats.length % PALETTE.length]});
+  });
+  if (!cats.length) return null;
+  const cells = {};
+  if (c.cells && typeof c.cells === 'object') for (const h in c.cells) if (HANDS.has(h) && ids.has(c.cells[h])) cells[h] = c.cells[h];
+  const now = isoNow(), ok = s => typeof s === 'string' && !isNaN(Date.parse(s));
+  const created = ok(c.createdAt) ? c.createdAt : now;
+  return {id: str(c.id, 60) || uuid(), pid: str(c.pid, 40), g: str(c.g, 14) || 'マイ表', name: str(c.name, 40) || '名称なし',
+    rake: c.rake in RAKE ? c.rake : 'nr', desc: typeof c.desc === 'string' ? c.desc.slice(0, 800) : '',
+    cats, cells, createdAt: created, updatedAt: ok(c.updatedAt) ? c.updatedAt : created};
+}
+function loadRanges(){
+  let raw = null;
+  try { raw = localStorage.getItem(RKEY); } catch(e) { return []; }
+  if (raw === null){
+    const s = seedPresets([]);
+    try { localStorage.setItem(RKEY, JSON.stringify(s)); } catch(e) {}
+    return s;
+  }
+  try { const a = JSON.parse(raw); if (Array.isArray(a)) return a.map(sanitizeChart).filter(Boolean); } catch(e) {}
+  try { localStorage.setItem(RKEY + '_corrupt', raw); } catch(e) {}
+  return [];
+}
+let RC = loadRanges();
+function saveRangesRaw(){ localStorage.setItem(RKEY, JSON.stringify(RC)); }
+function saveRanges(){
+  try { saveRangesRaw(); return true; } catch(e) { toast('保存できませんでした（端末の保存容量・設定を確認してください）'); return false; }
+}
+let labelMode = 'pos';
+try { if (localStorage.getItem(RVKEY) === 'plain') labelMode = 'plain'; } catch(e) {}
+const RS = {rake:'all', cur:null, edit:false, brush:null, hl:null, sel:null, undo:[]};
+const curChart = () => RC.find(c => c.id === RS.cur);
+const catOf = (c, k) => c.cats.find(x => x.id === k);
+function stats(c){
+  const t = {}; let all = 0;
+  for (const h in c.cells){ const n = combosOf(h); t[c.cells[h]] = (t[c.cells[h]] || 0) + n; all += n; }
+  return {t, all};
+}
+
+function renderRanges(){
+  const list = RC.filter(c => RS.rake === 'all' || c.rake === RS.rake);
+  $('#r-count').textContent = `${list.length}表`;
+  $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','NL10']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
+  const groups = new Map();
+  list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
+  $('#r-items').innerHTML = list.length ? [...groups.entries()].map(([g, cs]) =>
+    `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` + cs.map(c => {
+      const s = stats(c);
+      let th = '';
+      for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++){ const k = c.cells[handName(i, j)], x = k && catOf(c, k); th += `<span${x ? ` style="background:${x.c}"` : ''}></span>`; }
+      return `<button class="rcard" data-a="r-open" data-id="${esc(c.id)}"><div class="th">${th}</div><div class="rc-main"><div class="rc-name">${esc(c.name)} <span class="rk${c.rake === 'nl10' ? ' nl' : ''}">${RAKE[c.rake]}</span></div>` +
+        `<div class="rc-meta">${c.cats.map(x => `<span><i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${pct(s.t[x.id] || 0)}</span>`).join('')}${c.cats.length > 1 ? `<span>計 ${pct(s.all)}</span>` : ''}</div></div></button>`;
+    }).join('')).join('') :
+    `<div class="empty-msg">${RC.length ? 'この条件の表はありません' : 'まだ表がありません<br>右上の＋で作れます'}</div>`;
+  $('#nav-ranges').innerHTML = navHtml('ranges');
+}
+
+function setCellEl(el, c, h){
+  const k = c.cells[h], x = k && catOf(c, k);
+  el.style.background = x ? x.c : '';
+  el.style.color = x ? textOn(x.c) : '';
+  el.style.opacity = RS.hl && k !== RS.hl ? '.22' : '';
+  el.classList.toggle('sel', RS.sel === h);
+  el.innerHTML = `${h}${x && labelMode === 'pos' ? `<span>${esc(x.s)}</span>` : ''}`;
+}
+function renderGrid(c){
+  const g = $('#c-grid');
+  g.classList.toggle('edit', RS.edit);
+  let h = '';
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) h += `<div data-a="r-cell" data-h="${handName(i, j)}"></div>`;
+  g.innerHTML = h;
+  g.querySelectorAll('[data-h]').forEach(el => setCellEl(el, c, el.dataset.h));
+}
+function renderChartMeta(c){
+  const s = stats(c);
+  $('#c-lg').innerHTML = RS.edit
+    ? [...c.cats.map(x => `<button class="cchip${RS.brush === x.id ? ' on' : ''}" data-a="r-brush" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)}</button>`),
+        `<button class="cchip${!RS.brush ? ' on' : ''}" data-a="r-brush" data-k="">消す</button>`,
+        `<button class="cchip edit" data-a="ce-open">区分を編集</button>`].join('')
+    : c.cats.map(x => `<button class="cchip${RS.hl === x.id ? ' on' : ''}" data-a="r-hl" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)} <em>${pct(s.t[x.id] || 0)}</em></button>`).join('');
+  let run = 0;
+  const parts = c.cats.map(x => { run += s.t[x.id] || 0; return `${esc(x.n)} ${pct(run)}`; });
+  $('#c-sum').innerHTML = c.cats.length > 1 ? `累計（区分の順）：${parts.join(' → ')}` : `合計：${pct(s.all)}`;
+  $('#c-undo').hidden = !RS.edit || !RS.undo.length;
+  infoLine(c);
+}
+function infoLine(c){
+  const el = $('#c-info');
+  if (RS.edit){ el.textContent = '区分を選んで、マスをタップかなぞって塗ります。同じ区分のマスをもう一度触ると消えます。'; el.style.color = 'var(--muted)'; return; }
+  el.style.color = '';
+  if (!RS.sel){ el.textContent = 'マスをタップすると、その手の区分が出ます。上の区分をタップすると、その色だけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
+  const k = c.cells[RS.sel], x = k && catOf(c, k);
+  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${x ? `<i class="dot" style="background:${x.c}"></i>${esc(x.n)}` : 'フォールド（レンジに入っていない）'}`;
+}
+function renderChart(){
+  const c = curChart();
+  if (!c){ show('ranges'); return; }
+  $('#c-title').textContent = c.name;
+  $('#c-sub').textContent = `${RAKE[c.rake]} · ${c.g}`;
+  $('#c-mode').innerHTML = [['view','見る'],['edit','塗る']].map(([k, l]) => `<button class="${(RS.edit ? 'edit' : 'view') === k ? 'on' : ''}" data-a="r-mode" data-v="${k}">${l}</button>`).join('');
+  $('#c-label').innerHTML = [['plain','手札のみ'],['pos','手札＋区分']].map(([k, l]) => `<button class="${labelMode === k ? 'on' : ''}" data-a="r-label" data-v="${k}">${l}</button>`).join('');
+  $('#c-desc').textContent = c.desc;
+  renderChartMeta(c);
+  renderGrid(c);
+}
+
+/* なぞって塗る */
+let paint = null;
+function applyPaint(c, h, el){
+  const nv = paint.erase ? undefined : RS.brush;
+  if (c.cells[h] === nv) return;
+  if (nv === undefined) delete c.cells[h]; else c.cells[h] = nv;
+  paint.changed = true;
+  setCellEl(el, c, h);
+}
+const gridEl = $('#c-grid');
+gridEl.addEventListener('pointerdown', e => {
+  if (!RS.edit) return;
+  const el = e.target.closest('[data-h]'), c = curChart();
+  if (!el || !c) return;
+  e.preventDefault();
+  paint = {snap: JSON.stringify(c.cells), erase: !RS.brush || c.cells[el.dataset.h] === RS.brush, changed: false, id: e.pointerId};
+  try { gridEl.setPointerCapture(e.pointerId); } catch(err) {}
+  applyPaint(c, el.dataset.h, el);
+});
+gridEl.addEventListener('pointermove', e => {
+  if (!paint || e.pointerId !== paint.id) return;
+  const t = document.elementFromPoint(e.clientX, e.clientY), el = t && t.closest && t.closest('#c-grid [data-h]');
+  if (el) applyPaint(curChart(), el.dataset.h, el);
+});
+function endPaint(e){
+  if (!paint || e.pointerId !== paint.id) return;
+  const c = curChart(), p = paint;
+  paint = null;
+  if (p.changed && c){
+    RS.undo.push(p.snap); if (RS.undo.length > 30) RS.undo.shift();
+    c.updatedAt = isoNow(); saveRanges(); renderChartMeta(c);
+  }
+}
+gridEl.addEventListener('pointerup', endPaint);
+gridEl.addEventListener('pointercancel', endPaint);
+
+/* 表の設定シート（新規作成・名前など） */
+let rcs = null;
+const segHtml = (act, items, cur) => items.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-a="${act}" data-v="${k}">${l}</button>`).join('');
+function renderRcSheet(){
+  $('#rc-rake').innerHTML = segHtml('rc-rake', [['nr','ノーレーキ'],['nl10','NL10']], rcs.rake);
+  $('#rc-tpl').innerHTML = segHtml('rc-tpl', [['blank','空の表'],['rfi','オープン用'],['3b','3BET用']], rcs.tpl);
+}
+function openRcSheet(mode){
+  const c = mode === 'edit' ? curChart() : null;
+  rcs = {mode, rake: c ? c.rake : 'nr', tpl: 'rfi'};
+  $('#rc-title').textContent = mode === 'new' ? '新しい表' : '表の設定';
+  $('#rc-name').value = c ? c.name : '';
+  $('#rc-desc').value = c ? c.desc : '';
+  $('#rc-tplbox').hidden = mode !== 'new';
+  $('#rc-tools').hidden = mode !== 'edit';
+  renderRcSheet();
+  $('#rc-bg').hidden = false;
+  if (mode === 'new') setTimeout(() => $('#rc-name').focus(), 60);
+}
+function newChartFromSheet(){
+  const tpl = {blank:[['a','区分A','A','#B03A2E']], rfi:T_RFI, '3b':T_3B}[rcs.tpl], now = isoNow();
+  const c = {id: uuid(), pid: '', g: 'マイ表', name: $('#rc-name').value.trim() || '新しい表', rake: rcs.rake, desc: $('#rc-desc').value.trim(),
+    cats: catsFrom(tpl), cells: {}, createdAt: now, updatedAt: now};
+  RC.push(c);
+  if (!saveRanges()){ RC.pop(); return; }
+  $('#rc-bg').hidden = true;
+  openChart(c.id, true);
+}
+function openChart(id, edit){
+  const c = RC.find(x => x.id === id);
+  if (!c) return;
+  RS.cur = id; RS.edit = !!edit; RS.hl = null; RS.sel = null; RS.undo = []; RS.brush = c.cats[0].id;
+  show('chart');
+  $('#c-scroll').scrollTop = 0;
+}
+
+/* 区分の編集シート */
+let ce = null;
+function renderCe(){
+  $('#ce-list').innerHTML = ce.cats.map((x, i) =>
+    `<div class="ce-row" data-i="${i}"><button class="sw" style="background:${x.c}" data-a="ce-color" data-i="${i}" aria-label="色を変える"></button>` +
+    `<input class="ce-s" type="text" maxlength="3" value="${esc(x.s)}" aria-label="マスの文字" autocomplete="off">` +
+    `<input class="ce-n" type="text" maxlength="16" value="${esc(x.n)}" aria-label="区分の名前" autocomplete="off">` +
+    `<button class="ib" data-a="ce-del" data-i="${i}" aria-label="削除"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('');
+}
+$('#ce-list').addEventListener('input', e => {
+  const row = e.target.closest('.ce-row');
+  if (!row || !ce) return;
+  const x = ce.cats[+row.dataset.i];
+  if (e.target.classList.contains('ce-s')) x.s = e.target.value; else x.n = e.target.value;
+});
+async function commitCe(){
+  const c = curChart();
+  if (!ce.cats.length){ toast('区分は1つ以上必要です'); return; }
+  const keep = new Set(ce.cats.map(x => x.id));
+  const lost = Object.keys(c.cells).filter(h => !keep.has(c.cells[h])).length;
+  if (lost && !(await ask({msg:`削除する区分に入っている${lost}マスは、空（フォールド）になります。よろしいですか？`, ok:'続ける', danger:true}))) return;
+  const used = new Set();
+  const cats = ce.cats.map((x, i) => {
+    const n = x.n.trim().slice(0, 16) || `区分${i + 1}`;
+    return {id: x.id, n, s: x.s.trim().slice(0, 3) || n.slice(0, 1), c: x.c};
+  }).filter(x => !used.has(x.id) && used.add(x.id));
+  const snapCells = JSON.stringify(c.cells), snapCats = c.cats;
+  c.cats = cats;
+  for (const h in c.cells) if (!keep.has(c.cells[h])) delete c.cells[h];
+  c.updatedAt = isoNow();
+  if (!saveRanges()){ c.cats = snapCats; c.cells = JSON.parse(snapCells); return; }
+  if (lost) RS.undo = [];
+  if (!keep.has(RS.brush)) RS.brush = cats[0].id;
+  if (RS.hl && !keep.has(RS.hl)) RS.hl = null;
+  $('#ce-bg').hidden = true; ce = null;
+  renderChart();
+}
+
 /* ---------- クリック処理 ---------- */
 document.addEventListener('click', async e => {
   const el = e.target.closest('[data-a]');
   if (!el) return;
   const a = el.dataset.a, v = el.dataset.v;
   switch (a){
+    case 'go-ranges': show('ranges'); break;
+    case 'r-rakef': RS.rake = v; renderRanges(); break;
+    case 'r-open': openChart(el.dataset.id, false); break;
+    case 'r-back': show('ranges'); break;
+    case 'r-new': openRcSheet('new'); break;
+    case 'r-menu': openRcSheet('edit'); break;
+    case 'r-seed': {
+      const before = RC.length, next = seedPresets(RC);
+      if (next.length === before){ toast('足りない初期の表はありません'); break; }
+      const prev = RC; RC = next;
+      if (!saveRanges()){ RC = prev; break; }
+      renderRanges(); toast(`初期の表を${next.length - before}件追加しました`);
+      break;
+    }
+    case 'r-mode': RS.edit = v === 'edit'; RS.sel = null; RS.hl = null; renderChart(); break;
+    case 'r-label': labelMode = v; try { localStorage.setItem(RVKEY, v); } catch(err) {} renderChart(); break;
+    case 'r-brush': RS.brush = el.dataset.k || null; renderChartMeta(curChart()); break;
+    case 'r-hl': {
+      const c = curChart(); RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
+      renderChartMeta(c); document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      break;
+    }
+    case 'r-cell': {
+      if (RS.edit) break;
+      const c = curChart(); RS.sel = RS.sel === el.dataset.h ? null : el.dataset.h;
+      document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      infoLine(c);
+      break;
+    }
+    case 'r-undo': {
+      const c = curChart(), s = RS.undo.pop();
+      if (!c || s === undefined) break;
+      c.cells = JSON.parse(s); c.updatedAt = isoNow(); saveRanges();
+      renderChartMeta(c); document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      break;
+    }
+    case 'rc-close': $('#rc-bg').hidden = true; rcs = null; break;
+    case 'rc-rake': rcs.rake = v; renderRcSheet(); break;
+    case 'rc-tpl': rcs.tpl = v; renderRcSheet(); break;
+    case 'rc-ok': {
+      if (rcs.mode === 'new'){ newChartFromSheet(); break; }
+      const c = curChart(), old = {name: c.name, rake: c.rake, desc: c.desc, updatedAt: c.updatedAt};
+      c.name = $('#rc-name').value.trim().slice(0, 40) || c.name; c.rake = rcs.rake; c.desc = $('#rc-desc').value.slice(0, 800); c.updatedAt = isoNow();
+      if (!saveRanges()){ Object.assign(c, old); break; }
+      $('#rc-bg').hidden = true; rcs = null; renderChart();
+      break;
+    }
+    case 'rc-copy': {
+      const c = curChart(), now = isoNow();
+      const cp = sanitizeChart({...JSON.parse(JSON.stringify(c)), id: uuid(), pid: '', g: 'マイ表', name: (c.name + '（コピー）').slice(0, 40), createdAt: now, updatedAt: now});
+      RC.push(cp);
+      if (!saveRanges()){ RC.pop(); break; }
+      $('#rc-bg').hidden = true; rcs = null; toast('複製しました'); openChart(cp.id, true);
+      break;
+    }
+    case 'rc-clear': {
+      const c = curChart();
+      if (await ask({msg:'この表の全マスを空（フォールド）に戻しますか？', ok:'消す', danger:true})){
+        RS.undo.push(JSON.stringify(c.cells)); c.cells = {}; c.updatedAt = isoNow(); saveRanges();
+        $('#rc-bg').hidden = true; rcs = null; renderChart();
+      }
+      break;
+    }
+    case 'rc-del': {
+      const c = curChart();
+      if (await ask({msg:`表「${c.name}」を削除しますか？\n元に戻せません。`, ok:'削除する', danger:true})){
+        const prev = RC; RC = RC.filter(x => x.id !== c.id);
+        if (!saveRanges()){ RC = prev; break; }
+        $('#rc-bg').hidden = true; rcs = null; toast('削除しました'); show('ranges');
+      }
+      break;
+    }
+    case 'ce-open': ce = {cats: curChart().cats.map(x => ({...x}))}; renderCe(); $('#ce-bg').hidden = false; break;
+    case 'ce-close': $('#ce-bg').hidden = true; ce = null; break;
+    case 'ce-color': { const x = ce.cats[+el.dataset.i], k = PALETTE.indexOf(x.c); x.c = PALETTE[(k + 1) % PALETTE.length]; renderCe(); break; }
+    case 'ce-del': ce.cats.splice(+el.dataset.i, 1); renderCe(); break;
+    case 'ce-add': {
+      if (ce.cats.length >= 10){ toast('区分は10個までです'); break; }
+      const usedC = new Set(ce.cats.map(x => x.c));
+      ce.cats.push({id: 'k' + uuid().slice(0, 6), n: '', s: '', c: PALETTE.find(p => !usedC.has(p)) || PALETTE[0]});
+      renderCe();
+      break;
+    }
+    case 'ce-ok': commitCe(); break;
     case 'f-street': F.street = v; refresh(); break;
     case 'f-tag': F.tag = v || null; renderList(); break;
     case 'go-list': show('list'); break;
@@ -716,6 +1234,7 @@ document.addEventListener('click', async e => {
 $('#q').addEventListener('input', e => { F.q = e.target.value; renderList(); });
 $('#e-body').addEventListener('input', e => { draft.body = e.target.value; });
 $('#tag-in').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); commitTag(); } });
+$('#rc-name').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.target.blur(); } });
 [$('#sheet-bg'), $('#menu-bg')].forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.hidden = true; }));
 
 $('#hd-ver').textContent = VERSION;
