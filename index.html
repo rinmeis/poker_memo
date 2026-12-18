@@ -363,7 +363,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.2.6';
+const VERSION = 'ver.1.2.7';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -867,13 +867,16 @@ function stats(c){
   return {t, all};
 }
 
+const G_ORDER = ['オープン（RFI）', '3BET・コール', 'BBディフェンス'];
 function renderRanges(){
   const list = RC.filter(c => RS.rake === 'all' || c.rake === RS.rake);
   $('#r-count').textContent = `${list.length}表`;
   $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
   const groups = new Map();
   list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
-  $('#r-items').innerHTML = list.length ? [...groups.entries()].map(([g, cs]) =>
+  // グループの並び: オープン → 3BET・コール → BBディフェンス → 自分で作ったグループ（保存されている順）
+  const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length : i; };
+  $('#r-items').innerHTML = list.length ? [...groups.entries()].sort((a, b) => gRank(a[0]) - gRank(b[0])).map(([g, cs]) =>
     `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` + cs.map(c => {
       const s = stats(c);
       let th = '';
