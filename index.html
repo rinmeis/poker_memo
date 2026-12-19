@@ -462,7 +462,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.14';
+const VERSION = 'ver.1.3.15';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1195,7 +1195,7 @@ function renderGrid(c){
 }
 function renderChartMeta(c){
   if (RS.build && RS.build.phase === 'result' && RS.build.view === 'diff'){
-    $('#c-lg').innerHTML = '<span class="cchip" style="pointer-events:none"><b style="color:#2E8B57">◎</b> ずれ15%以内</span><span class="cchip" style="pointer-events:none"><b style="color:#D9822B">△</b> 40%以内</span><span class="cchip" style="pointer-events:none"><b style="color:#B03A2E">✕</b> それ以上</span>';
+    $('#c-lg').innerHTML = '<span class="cchip" style="pointer-events:none"><b style="color:#2E8B57">◎</b> 正解</span><span class="cchip" style="pointer-events:none"><b style="color:#B03A2E">✕</b> ちがう</span>';
     $('#c-sum').innerHTML = ''; $('#c-undo').hidden = true; infoLine(c); return;
   }
   const s = stats(c);
@@ -1213,6 +1213,7 @@ function renderChartMeta(c){
 function infoLine(c){
   const el = $('#c-info');
   if (RS.build && RS.build.phase === 'result'){ bInfo(); return; }
+  if (RS.build){ el.textContent = '区分を選んで、マスをタップかなぞって塗ります。同じ区分をもう一度触ると、そのマスが消えます。'; el.style.color = 'var(--muted)'; return; }
   if (RS.edit){ el.textContent = '区分と頻度を選んで、マスをタップかなぞって塗ります。同じ区分・同じ頻度のマスをもう一度触ると、その区分だけ消えます（「消す」はマス全体）。合計が100%を超える時は、ほかの区分から減ります。'; el.style.color = 'var(--muted)'; return; }
   el.style.color = '';
   if (!RS.sel){ el.textContent = 'マスをタップすると、その手の内訳が出ます。上の区分をタップすると、その色を含むマスだけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
@@ -1238,7 +1239,7 @@ function renderChart(){
 }
 // 頻度の選択（塗るモードのときだけ表示）。数字の入力欄は打っている最中に作り直さない
 function renderFreq(){
-  $('#c-fq').hidden = !RS.edit;
+  $('#c-fq').hidden = !RS.edit || !!RS.build;
   $('#c-fqchips').innerHTML = [100, 75, 50, 25].map(f => `<button class="cchip${RS.freq === f ? ' on' : ''}" data-a="r-freq" data-v="${f}">${f}%</button>`).join('');
   const inp = $('#c-fq-in');
   if (document.activeElement !== inp) inp.value = RS.freq;
@@ -1380,16 +1381,17 @@ async function commitCe(){
 }
 
 /* ---------- レンジを作る練習（白紙から塗って答え合わせ） ---------- */
-const BKEY = 'pm_build';
+const BKEY = 'pm_build2';   // 採点のルールを変えたので、前の記録（pm_build）とは別に持つ
 let BSTAT = {};
 try { BSTAT = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch(e) { BSTAT = {}; }
 const bKey = c => c.pid || c.id;
-let bpRake = 'nr';
+const B_MIX = '__mix';
+let bpRake = 'nr', bpSum = false;
 function renderBp(){
-  const list = RC.filter(c => c.rake === bpRake && Object.keys(c.cells).length).sort(chartCmp);
+  const list = RC.filter(c => c.rake === bpRake && Object.keys(c.cells).length && (!bpSum || isSum(c))).sort(chartCmp);
   const groups = new Map();
   list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
-  $('#bp-list').innerHTML = `<div class="chips sm">${[['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(bpRake === k ? 'on' : '', 'bp-rake', k, l)).join('')}</div>` +
+  $('#bp-list').innerHTML = `<div class="chips fit">${[['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(bpRake === k ? 'on' : '', 'bp-rake', k, l)).join('') + chip(bpSum ? 'on' : 'tg', 'bp-sum', '', 'まとめだけ')}</div>` +
     (list.length ? [...groups.entries()].sort((a, b) => gRank(a[0]) - gRank(b[0])).map(([g, cs]) => `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` +
       cs.map(c => { const st = BSTAT[bKey(c)]; return `<button class="bp-row" data-a="b-start" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><span>${st ? `前回 ${st.last}% ・ 最高 ${st.best}% ・ ${st.n}回` : 'まだ挑戦していません'}</span></button>`; }).join('')).join('') :
       '<p class="hint">この条件の表はありません。</p>');
@@ -1397,7 +1399,7 @@ function renderBp(){
 function startBuild(id){
   const ans = RC.find(x => x.id === id);
   if (!ans) return;
-  const draft = {id:'__draft', pid:'', g:ans.g, name:ans.name, rake:ans.rake, desc:'', cats:JSON.parse(JSON.stringify(ans.cats)), cells:{}};
+  const draft = {id:'__draft', pid:'', g:ans.g, name:ans.name, rake:ans.rake, desc:'', cats:[...JSON.parse(JSON.stringify(ans.cats)), {id:B_MIX, n:'混合', s:'混', c:'#8A8A8A'}], cells:{}};
   $('#bp-bg').hidden = true;
   chartBack = 'ranges';
   RS.build = {ans, draft, phase:'paint', view:'me', res:null};
@@ -1410,22 +1412,29 @@ async function leaveBuild(){
   if (B.phase === 'paint' && Object.keys(B.draft.cells).length && !(await ask({msg:'塗った内容は消えます。やめますか？', ok:'やめる', danger:true}))) return;
   show('ranges');
 }
-// 正解と、あなたの塗りのずれ（%）。区分ごとの頻度の差とフォールドの差を合わせて半分にしたもの
+// 正解の決め方：フォールドも1種類として数える。1種類ならそれ、2種類なら多い方（同じなら混合）、3種類以上なら半分以上ある区分（なければ混合）
+function bExpect(c, h){
+  const m = cellMix(c, h), ks = Object.keys(m).filter(k => m[k] > 0), sum = ks.reduce((t, k) => t + m[k], 0), v = {};
+  ks.forEach(k => { v[k] = m[k]; });
+  if (100 - sum >= 1) v.fold = 100 - sum;
+  const e = Object.entries(v).sort((x, y) => y[1] - x[1]);
+  if (!ks.length || e.length === 1) return e.length ? e[0][0] : 'fold';
+  if (e.length === 2) return e[0][1] > e[1][1] ? e[0][0] : B_MIX;
+  return e[0][1] >= 50 ? e[0][0] : B_MIX;
+}
+const bGot = (c, h) => { const k = Object.keys(cellMix(c, h)); return k.length ? k[0] : 'fold'; };
+const bName = (c, k) => k === 'fold' ? 'フォールド' : k === B_MIX ? '混合' : (catOf(c, k) || {n: k}).n;
 function bCompare(ans, dr){
-  const cells = {}, n = {ok:0, near:0, ng:0}; let w = 0, ws = 0, miss = 0, extra = 0;
+  const cells = {}, n = {ok:0, ng:0}; let w = 0, ws = 0, miss = 0, extra = 0, diff = 0;
   HANDS.forEach(h => {
-    const a = cellMix(ans, h), u = cellMix(dr, h), ka = Object.keys(a).length, ku = Object.keys(u).length;
-    if (!ka && !ku) return;
-    let d = 0, sa = 0, su = 0;
-    new Set([...Object.keys(a), ...Object.keys(u)]).forEach(k => { const x = a[k] || 0, y = u[k] || 0; d += Math.abs(x - y); sa += x; su += y; });
-    d = (d + Math.abs(sa - su)) / 2;
-    const g = d <= 15 ? 'ok' : d <= 40 ? 'near' : 'ng', cw = combosOf(h);
-    n[g]++; w += cw; ws += cw * (100 - d);
-    if (ka && !ku) miss++;
-    if (!ka && ku) extra++;
-    cells[h] = {d: Math.round(d), g};
+    const ex = bExpect(ans, h), got = bGot(dr, h);
+    if (ex === 'fold' && got === 'fold') return;
+    const ok = ex === got, cw = combosOf(h);
+    n[ok ? 'ok' : 'ng']++; w += cw; if (ok) ws += cw;
+    if (!ok){ if (got === 'fold') miss++; else if (ex === 'fold') extra++; else diff++; }
+    cells[h] = {g: ok ? 'ok' : 'ng', ex, got};
   });
-  return {cells, n, miss, extra, score: w ? Math.round(ws / w) : 0};
+  return {cells, n, miss, extra, diff, score: w ? Math.round(ws / w * 100) : 0};
 }
 function bCheck(){
   const B = RS.build;
@@ -1441,10 +1450,10 @@ function bCheck(){
 }
 function setDiffCell(el, h){
   const g = RS.build.res.cells[h];
-  el.style.background = g ? {ok:'#2E8B57', near:'#D9822B', ng:'#B03A2E'}[g.g] : '';
+  el.style.background = g ? {ok:'#2E8B57', ng:'#B03A2E'}[g.g] : '';
   el.style.color = g ? '#fff' : ''; el.style.textShadow = ''; el.style.opacity = '';
   el.classList.toggle('sel', RS.sel === h);
-  el.innerHTML = `${h}${g ? `<span>${{ok:'◎', near:'△', ng:'✕'}[g.g]}</span>` : ''}`;
+  el.innerHTML = `${h}${g ? `<span>${{ok:'◎', ng:'✕'}[g.g]}</span>` : ''}`;
 }
 function paintAll(c){
   const diff = RS.build && RS.build.phase === 'result' && RS.build.view === 'diff';
@@ -1455,19 +1464,19 @@ function bInfo(){
   if (!h){ el.textContent = 'マスをタップすると、あなたの塗りと正解の違いが出ます。'; el.style.color = 'var(--muted)'; return; }
   el.style.color = '';
   const fmt = c => { const m = cellMix(c, h); let s = 0; const p = c.cats.filter(x => x.id in m).map(x => { s += m[x.id]; return `${esc(x.n)} ${m[x.id]}%`; }); if (s < 100) p.push(`フォールド ${100 - s}%`); return p.join(' / '); };
-  const g = B.res.cells[h];
-  el.innerHTML = `<b>${esc(h)}</b>${g ? `（ずれ ${g.d}%）` : ''}<br>あなた: ${fmt(B.draft)}<br>正解: ${fmt(B.ans)}`;
+  const g = B.res.cells[h], ex = bExpect(B.ans, h), got = bGot(B.draft, h);
+  el.innerHTML = `<b>${esc(h)}</b>${g ? `（${g.g === 'ok' ? '◎ 正解' : '✕ ちがう'}）` : ''}<br>あなた: ${esc(bName(B.draft, got))}<br>正解: ${esc(bName(B.ans, ex))}<br><span style="color:var(--muted)">本当の内訳: ${fmt(B.ans) || 'フォールド 100%'}</span>`;
 }
 function renderBuildBar(){
   const B = RS.build, el = $('#c-bd');
   el.hidden = false;
   (B.phase === 'result' ? $('#c-info') : $('#c-grid')).after(el);   // 答え合わせのあとは、マスの内訳の下にボタン
   if (B.phase === 'paint'){
-    el.innerHTML = '<div class="qgo"><button class="btn ghost" data-a="b-clear">全部消す</button><button class="btn primary" data-a="b-check">答え合わせ</button></div><p class="hint" style="margin-top:10px">正解は見えません。区分と頻度を選んで塗り、できたら「答え合わせ」を押してください。</p>';
+    el.innerHTML = '<div class="qgo"><button class="btn ghost" data-a="b-clear">全部消す</button><button class="btn primary" data-a="b-check">答え合わせ</button></div><p class="hint" style="margin-top:10px">正解は見えません。区分を選んで塗り、できたら「答え合わせ」を押してください。正解は、2種類が混ざる手は多い方、3種類以上は半分以上ある区分、どれも半分に届かない手は「混合」です（フォールドも1種類として数えます）。</p>';
     return;
   }
   const r = B.res, st = BSTAT[bKey(B.ans)];
-  el.innerHTML = `<div class="bd-res"><div class="bd-score">${r.score}<small>%</small></div><div><b>一致度</b>（組み合わせ数で重み付け）<br>◎ ${r.n.ok}手 ・ △ ${r.n.near}手 ・ ✕ ${r.n.ng}手<br>もれ ${r.miss}手（正解にあるのに空）・余計 ${r.extra}手（正解にないのに塗った）</div></div>` +
+  el.innerHTML = `<div class="bd-res"><div class="bd-score">${r.score}<small>%</small></div><div><b>正解率</b>（組み合わせ数で重み付け）<br>◎ ${r.n.ok}手 ・ ✕ ${r.n.ng}手<br>もれ ${r.miss}手（空のまま）・余計 ${r.extra}手（正解は空）・区分ちがい ${r.diff}手</div></div>` +
     `<p class="hint">前回 ${r.prev == null ? '—' : r.prev + '%'} ・ 最高 ${st.best}% ・ ${st.n}回目</p>` +
     '<div class="qgo"><button class="btn ghost" data-a="b-pick">別の表を選ぶ</button><button class="btn primary" data-a="b-again">もう一度</button></div>';
 }
@@ -1817,6 +1826,7 @@ document.addEventListener('click', async e => {
     case 'b-pick': renderBp(); $('#bp-bg').hidden = false; break;
     case 'bp-close': $('#bp-bg').hidden = true; break;
     case 'bp-rake': bpRake = v; renderBp(); break;
+    case 'bp-sum': bpSum = !bpSum; renderBp(); break;
     case 'b-start': startBuild(el.dataset.id); break;
     case 'b-again': startBuild(RS.build.ans.id); break;
     case 'b-check': bCheck(); break;
