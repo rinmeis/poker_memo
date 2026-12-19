@@ -443,7 +443,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.9';
+const VERSION = 'ver.1.3.10';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1306,7 +1306,8 @@ async function commitCe(){
 const QKEY = 'pm_quiz';
 const POS6 = ['UTG','HJ','CO','BTN','SB','BB'];
 const SEAT_XY = [[50,88],[13.6,69],[13.6,31],[50,12],[86.4,31],[86.4,69]];   // 自分が手前（下）。ほかは自分から見て時計回り
-const QSC = [{k:'open', label:'オープン'}, {k:'rutg', label:'UTGオープンへの応答'}, {k:'rhj', label:'HJオープンへの応答'}, {k:'rco', label:'COオープンへの応答'}, {k:'rbtn', label:'BTNオープンへの応答'}, {k:'rsb', label:'SBオープンへの応答'}, {k:'rlimp', label:'SBリンプへの応答'}];
+const QSC = [{k:'open', label:'オープン'}, {k:'rutg', label:'UTGオープンへの応答'}, {k:'rhj', label:'HJオープンへの応答'}, {k:'rco', label:'COオープンへの応答'}, {k:'rbtn', label:'BTNオープンへの応答'}, {k:'rsb', label:'SBオープンへの応答'}, {k:'rlimp', label:'SBリンプへの応答'},
+  {k:'b3utg', label:'UTGでオープン→3BETされた'}, {k:'b3hj', label:'HJでオープン→3BETされた'}, {k:'b3co', label:'COでオープン→3BETされた'}, {k:'b3btn', label:'BTNでオープン→3BETされた'}];
 const QRESP = {
   rutg: {opener:'UTG', size:2.5, heroes:{BTN:['gw-btn-utg', 8.5, 8], SB:['gw-sb-utg', 11.5, 10], BB:['gw-bb-utg', 12.5, 11]}},
   rhj: {opener:'HJ', size:2.5, heroes:{BB:['gw-bb-hj', 12.5]}},
@@ -1315,6 +1316,14 @@ const QRESP = {
   rsb: {opener:'SB', size:3.5, heroes:{BB:['gw-bb-sb', 10.5]}},
   rlimp: {opener:'SB', limp:true, heroes:{BB:['gw-bb-sblimp', 3.5]}}
 };
+// オープンして3BETされた時（自分はオープンした人。3BETした席ごとに [表, 3BETの大きさ, 4BETの大きさ]）
+const QB3 = {
+  b3utg: {hero:'UTG', size:2.5, vs:{BTN:['gw-utg-btn3b', 8.5, 23], SB:['gw-utg-sb3b', 11.5, 24], BB:['gw-utg-bb3b', 12.5, 26.5]}},
+  b3hj: {hero:'HJ', size:2.5, vs:{BTN:['gw-hj-btn3b', 8.5, 23], SB:['gw-hj-sb3b', 12, 25], BB:['gw-hj-bb3b', 12.5, 26.5]}},
+  b3co: {hero:'CO', size:2.5, vs:{BTN:['gw-co-btn3b', 8.5, 23], SB:['gw-co-sb3b', 11.5, 24], BB:['gw-co-bb3b', 13, 27.5]}},
+  b3btn: {hero:'BTN', size:2.5, vs:{SB:['gw-btn-sb3b', 11.5, 24], BB:['gw-btn-bb3b', 13, 27.5]}}
+};
+const qMe = (sc, hero) => QB3[sc] ? QB3[sc].hero : hero;   // 自分の席（3BETされた問題では、heroは3BETした席を指す）
 const Q_COL = {fold:'#4A78A8', call:'#2E8B57', check:'#2E8B57', raise:'#B03A2E'};
 const SUIT_CH = ['s','h','d','c'];
 const qChart = (pid, rake) => RC.find(c => c.pid === pid + '-' + rake);
@@ -1346,13 +1355,21 @@ function qHeroes(sc, rake){
     if (qChart('rfi-sb-gw', rake) || (rfi && catOf(rfi, 's'))) out.push('SB');
     return out;
   }
+  if (QB3[sc]) return Object.keys(QB3[sc].vs).filter(h => qChart(QB3[sc].vs[h][0], rake));
   return Object.keys(QRESP[sc].heroes).filter(h => qChart(QRESP[sc].heroes[h][0], rake));
 }
+// その状況で出せる手（3BETされた問題は、表で色が付いている＝その席がオープンする手だけ）
+const qPoolFor = (sc, hero, rake, pool) => QB3[sc] ? pool.filter(h => Object.keys(cellMix(qChart(QB3[sc].vs[hero][0], rake), h)).length) : pool;
 // 選択肢と、その手の正解の頻度（%）。フォールドは、残り
 function qOpts(sc, hero, rake, hand){
   const sum = ids => Math.min(100, ids.reduce((t, k) => t + (m[k] || 0), 0));
   let m, chart, o;
-  if (sc === 'open'){
+  if (QB3[sc]){
+    const [pid, , four] = QB3[sc].vs[hero];
+    chart = qChart(pid, rake); m = cellMix(chart, hand);
+    const r = sum(['r']), c = Math.min(100 - r, sum(['c']));
+    o = [{key:'fold', short:'フォールド', label:'フォールド', p:100 - r - c, col:Q_COL.fold}, {key:'call', short:'コール', label:'コール', p:c, col:Q_COL.call}, {key:'raise', short:'4BET', label:'4BET ' + four + 'BB', p:r, col:Q_COL.raise}];
+  } else if (sc === 'open'){
     if (hero === 'SB' && qChart('rfi-sb-gw', rake)){
       chart = qChart('rfi-sb-gw', rake); m = cellMix(chart, hand);
       const r = sum(['r']), l = Math.min(100 - r, sum(['c']));
@@ -1377,6 +1394,10 @@ function qOpts(sc, hero, rake, hand){
 }
 // 席の状態（自分より前は、オープンの問題なら全員フォールド。応答の問題なら、オープンした人だけレイズ）
 function qSeats(sc, hero){
+  if (QB3[sc]){
+    const hi = POS6.indexOf(QB3[sc].hero), ti = POS6.indexOf(hero);
+    return POS6.map((p, i) => i === hi ? {st:'hero', sub:'あなた'} : i === ti ? {st:'raise', sub:'3BET ' + QB3[sc].vs[hero][1] + 'BB'} : {st:'fold', sub:'フォールド'});
+  }
   const hi = POS6.indexOf(hero), oi = sc === 'open' ? -1 : POS6.indexOf(QRESP[sc].opener);
   return POS6.map((p, i) => {
     if (i === hi) return {st:'hero', sub:'あなた'};
@@ -1393,7 +1414,9 @@ function qCardsOf(h){
 }
 const pick1 = a => a[Math.floor(Math.random() * a.length)];
 function qMake(){
-  const cfg = QZ.cfg, rake = cfg.rake, avail = cfg.sc.filter(k => qHeroes(k, rake).length), pool = qPool();
+  const cfg = QZ.cfg, rake = cfg.rake, pool = qPool();
+  const okH = k => qHeroes(k, rake).filter(h => qPoolFor(k, h, rake, pool).length);   // 出せる手がある席だけ
+  const avail = cfg.sc.filter(k => okH(k).length);
   if (!avail.length || !pool.length) return null;
   for (let t = 0; t < 6; t++){
     let sc, hero, hand, cards;
@@ -1401,7 +1424,7 @@ function qMake(){
       const cand = [];
       Object.keys(QZ.miss).forEach(k => {
         const [r, s, hr, hd] = k.split('|');
-        if (r === rake && avail.includes(s) && qHeroes(s, rake).includes(hr) && pool.includes(hd)) cand.push([s, hr, hd, QZ.miss[k]]);
+        if (r === rake && avail.includes(s) && okH(s).includes(hr) && qPoolFor(s, hr, rake, pool).includes(hd)) cand.push([s, hr, hd, QZ.miss[k]]);
       });
       if (cand.length){
         let x = Math.random() * cand.reduce((t2, c) => t2 + c[3], 0), f = cand[0];
@@ -1409,12 +1432,12 @@ function qMake(){
         [sc, hero, hand] = f; cards = qCardsOf(hand);
       }
     }
-    if (!sc){ sc = pick1(avail); hero = pick1(qHeroes(sc, rake)); hand = pick1(pool); cards = qCardsOf(hand); }
+    if (!sc){ sc = pick1(avail); hero = pick1(okH(sc)); hand = pick1(qPoolFor(sc, hero, rake, pool)); cards = qCardsOf(hand); }
     const key = [rake, sc, hero, hand].join('|');
     if (key === QZ.lastKey && t < 5) continue;
     const {opts, chartId} = qOpts(sc, hero, rake, hand);
     QZ.lastKey = key;
-    return {sc, hero, hand, cards, key, opts, chartId, seats:qSeats(sc, hero)};
+    return {sc, hero, me:qMe(sc, hero), hand, cards, key, opts, chartId, seats:qSeats(sc, hero)};
   }
   return null;
 }
@@ -1467,7 +1490,9 @@ function qStart(){
   if (!cfg.sc.length){ toast('出す状況を選んでください'); return; }
   if (!cfg.sc.some(k => qHeroes(k, cfg.rake).length)){ toast('この条件の表がありません'); return; }
   if (!qPool().length){ toast('出す手の範囲が空です。マスを塗ってください'); return; }
-  QZ.log = []; QZ.lastKey = ''; QZ.picked = null; QZ.q = qMake(); QZ.phase = 'play';
+  const q0 = qMake();
+  if (!q0){ toast('この範囲では出せる手がありません（3BETされた状況は、その席がオープンする手だけが出ます）'); return; }
+  QZ.log = []; QZ.lastKey = ''; QZ.picked = null; QZ.q = q0; QZ.phase = 'play';
   show('quiz');
 }
 function qAnswer(i){
@@ -1475,7 +1500,7 @@ function qAnswer(i){
   if (!q || QZ.picked !== null || !q.opts[i]) return;
   QZ.picked = i;
   const p = q.opts[i].p, g = p >= 50 ? 'ok' : p >= 10 ? 'mid' : 'ng';
-  QZ.log.push({sc:q.sc, hero:q.hero, hand:q.hand, cards:q.cards, chartId:q.chartId, opts:q.opts, pick:i, grade:g});
+  QZ.log.push({sc:q.sc, hero:q.hero, me:q.me, hand:q.hand, cards:q.cards, chartId:q.chartId, opts:q.opts, pick:i, grade:g});
   if (g === 'ng') QZ.miss[q.key] = Math.min(20, (QZ.miss[q.key] || 0) + 1);
   else if (QZ.miss[q.key]){ if (--QZ.miss[q.key] <= 0) delete QZ.miss[q.key]; }
   qSave(); renderQuiz();
@@ -1491,7 +1516,7 @@ async function qQuit(){
   if (await ask({msg:'ここまでの結果を見ますか？', ok:'結果を見る'})){ QZ.phase = 'result'; renderQuiz(); }
 }
 function qTableHtml(q){
-  const hi = POS6.indexOf(q.hero);
+  const hi = POS6.indexOf(q.me);
   let h = '<div class="qfelt"></div>';
   POS6.forEach((p, i) => {
     const [x, y] = SEAT_XY[(i - hi + 6) % 6], s = q.seats[i];
@@ -1502,6 +1527,7 @@ function qTableHtml(q){
 }
 const GRADE = {ok:['◎ 正解', 'var(--ok)'], mid:['△ 許容（混合の一部です）', 'var(--gold)'], ng:['✕ 不正解', 'var(--danger)']};
 function qSituation(q){
+  if (QB3[q.sc]) return `あなたは <b>${q.me}</b>。${QB3[q.sc].size}BB でオープンし、<b>${q.hero}</b> が ${QB3[q.sc].vs[q.hero][1]}BB に3BETしました。`;
   if (q.sc === 'open') return `あなたは <b>${q.hero}</b>。` + (q.hero === 'UTG' ? '最初の行動です。' : '前の人は全員フォールドです。');
   if (QRESP[q.sc].limp) return `あなたは <b>${q.hero}</b>。<b>${QRESP[q.sc].opener}</b> がリンプ（コール）しました。`;
   return `あなたは <b>${q.hero}</b>。<b>${QRESP[q.sc].opener}</b> が ${QRESP[q.sc].size}BB にレイズしました。`;
@@ -1528,7 +1554,7 @@ function renderQuiz(){
       `<h2 class="lb">問題数</h2><div class="chips wrap">${[10, 20, 50, 0].map(n => chip(cfg.n === n ? 'on' : '', 'q-n', n, n ? n + '問' : '終わりなし')).join('')}</div>` +
       `<h2 class="lb">手の選び方</h2><div class="chips wrap">${chip(cfg.mode === 'random' ? 'on' : '', 'q-mode', 'random', 'ランダム')}${chip(cfg.mode === 'weak' ? 'on' : '', 'q-mode', 'weak', `苦手重視${missN ? `（${missN}手）` : ''}`)}</div>` +
       (missN ? `<button class="btn ghost" data-a="q-clear-miss" style="width:100%;min-height:44px;font-size:13px;color:var(--muted);margin-top:8px">苦手の記録を消す</button>` : '') +
-      `<p class="hint" style="margin-top:12px">表の内容（塗り替えたものも）で判定します。その手の頻度が、50%以上なら ◎ 正解、10〜49%なら △ 許容（正解に数えます）、10%未満なら ✕ 不正解です。手は、どの手も同じ確率で出ます（1つのマスが1つの確率）。「出す手の範囲」を塗ると、その中の手だけが出ます（全部の状況で共通）。「苦手重視」は、まちがえた手を多めに出します。結果と設定は、この端末に残ります。</p>` +
+      `<p class="hint" style="margin-top:12px">表の内容（塗り替えたものも）で判定します。その手の頻度が、50%以上なら ◎ 正解、10〜49%なら △ 許容（正解に数えます）、10%未満なら ✕ 不正解です。手は、どの手も同じ確率で出ます（1つのマスが1つの確率）。「出す手の範囲」を塗ると、その中の手だけが出ます（全部の状況で共通）。「○○でオープン→3BETされた」の状況は、その席がオープンする手（表で色が付いている手）だけが出て、選択肢は フォールド／コール／4BET（オールイン込み）です。「苦手重視」は、まちがえた手を多めに出します。結果と設定は、この端末に残ります。</p>` +
       `<button class="btn primary" data-a="q-start" style="width:100%">スタート</button>`;
   } else if (ph === 'play' && QZ.q){
     const q = QZ.q, it = QZ.picked === null ? null : QZ.log[QZ.log.length - 1], last = cfg.n > 0 && QZ.log.length >= cfg.n;
@@ -1546,7 +1572,7 @@ function renderQuiz(){
       `<h2 class="lb">まちがえた手</h2>` +
       (misses.length ? misses.map(([x, i]) => {
         const best = x.opts.reduce((a, b) => b.p > a.p ? b : a), mix = x.opts.filter(o => o.p > 0).map(o => `${o.short} ${o.p}%`).join(' / ');
-        const where = x.sc === 'open' ? `${x.hero}でオープン` : `${x.hero}で、${QRESP[x.sc].opener}の${QRESP[x.sc].limp ? 'リンプ' : 'レイズ'}に`;
+        const where = QB3[x.sc] ? `${QB3[x.sc].hero}でオープンして、${x.hero}の3BETに` : x.sc === 'open' ? `${x.hero}でオープン` : `${x.hero}で、${QRESP[x.sc].opener}の${QRESP[x.sc].limp ? 'リンプ' : 'レイズ'}に`;
         return `<div class="qmiss"><div class="qm-c">${x.cards.map(c => cardEl(c)).join('')}</div><div class="qm-main"><b>${x.hand}</b>（${where}）<br>あなた: ${esc(x.opts[x.pick].short)} ／ 正解: ${esc(mix)}</div><button class="qm-b" data-a="q-chart" data-i="${i}">表で確認</button></div>`;
       }).join('') : '<p class="hint">まちがえた手はありません。</p>') +
       `<div class="qgo"><button class="btn ghost" data-a="q-setup">設定に戻る</button><button class="btn primary" data-a="q-again">もう一度</button></div>`;
