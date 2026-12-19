@@ -446,7 +446,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.11';
+const VERSION = 'ver.1.3.12';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -975,6 +975,18 @@ const PRESETS = [
  t:[['r','4BET','R','#B03A2E'],['c','コール','C','#2E8B57'],['f','フォールド','F','#4A78A8']],
    desc:'GTO Wizard の画面（6Max cEV・100bb・BTNが2.5xでオープンして、BBが13xに3BETした時）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1～3%ほど）。BTNがオープンする手のうち、BBの3BETに対する4BET（27.5x。オールインの0.6%も含む）・コール・フォールドの頻度です。青（フォールド）も色を付けてあるので、何も塗っていないマスは「BTNがそもそもオープンしない手」です。BTNが一部しかオープンしない手も、オープンした時の割合で書いてあります。この表の上に出る%は、一部しかオープンしない手も全部オープンするものとして数えるため、大きめに出ます。本当の割合は、GTO Wizard の画面の合計（BTNがオープンした手の中で、4BET 6.9%・オールイン 0.6%・コール 31.2%・フォールド 61.2%）です。',
    cells:{"AA":{"r":44,"c":56},"KK":"r","QQ":{"r":75,"c":25},"JJ":{"r":31,"c":65,"f":4},"TT":{"r":9,"c":91},"99":"c","88":{"c":96,"f":4},"77":"c","66":{"r":4,"c":96},"55":"c","44":{"c":85,"f":15},"33":{"c":26,"f":74},"22":"f","AKs":{"r":34,"c":66},"AQs":"c","AJs":"c","ATs":"c","A9s":"c","A8s":"c","A7s":{"r":10,"c":90},"A6s":{"r":35,"c":54,"f":11},"A5s":{"c":96,"f":4},"A4s":"c","A3s":{"r":24,"c":76},"A2s":{"r":19,"f":81},"KQs":"c","KJs":"c","KTs":"c","K9s":{"r":4,"c":96},"K8s":{"c":52,"f":48},"K7s":{"r":11,"f":89},"K6s":{"r":11,"f":89},"K5s":{"r":18,"f":82},"K4s":"f","K3s":"f","K2s":"f","QJs":"c","QTs":"c","Q9s":{"r":6,"c":94},"Q8s":{"c":4,"f":96},"Q7s":"f","Q6s":"f","Q5s":"f","Q4s":"f","Q3s":"f","Q2s":"f","JTs":"c","J9s":"c","J8s":{"r":9,"c":30,"f":61},"J7s":"f","J6s":"f","J5s":"f","J4s":"f","T9s":"c","T8s":{"r":12,"c":88},"T7s":"f","T6s":"f","98s":{"r":16,"c":65,"f":19},"97s":"f","96s":"f","87s":{"c":83,"f":17},"86s":"f","85s":"f","76s":{"c":96,"f":4},"75s":"f","65s":{"r":5,"c":59,"f":36},"64s":"f","54s":{"c":54,"f":46},"53s":"f","AKo":"r","AQo":{"r":21,"c":79},"AJo":{"r":20,"c":53,"f":27},"ATo":{"r":8,"f":92},"A9o":"f","A8o":"f","A7o":"f","A6o":"f","A5o":"f","A4o":"f","KQo":{"r":16,"c":84},"KJo":{"r":5,"c":24,"f":71},"KTo":{"r":4,"f":96},"K9o":"f","K8o":"f","QJo":"f","QTo":"f","Q9o":"f","JTo":"f","J9o":"f","T9o":"f","T8o":"f","98o":"f"}},
+  {pid:'gw-btn-hj', g:'3BET・コール', name:'BTN vs HJオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTGはフォールドしてHJが2.5xオープン、COはフォールド）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BTNの、3BET（8.5x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","KK":"r","QQ":{"r":66,"c":34},"JJ":{"r":29,"c":68},"TT":{"r":38,"c":62},"99":{"r":28,"c":72},"88":{"r":15,"c":81},"77":"c","66":{"r":16,"c":84},"55":{"r":6,"c":90},"44":"c","33":{"c":82},"22":{"c":50},"AKs":"r","AQs":{"r":53,"c":47},"AJs":{"r":9,"c":91},"ATs":{"r":26,"c":74},"A9s":{"r":24,"c":76},"A8s":{"r":16,"c":84},"A7s":{"r":38,"c":62},"A6s":{"r":61,"c":39},"A5s":{"r":53,"c":47},"A4s":{"r":22,"c":78},"A3s":{"r":61,"c":39},"A2s":{"r":51,"c":49},"KQs":{"r":15,"c":85},"KJs":{"r":42,"c":57},"KTs":{"r":22,"c":78},"K9s":{"r":33,"c":67},"K8s":{"r":34,"c":42},"K7s":{"r":48},"K5s":{"r":12},"QJs":{"r":43,"c":57},"QTs":{"r":22,"c":78},"Q9s":{"r":68,"c":32},"Q8s":{"c":4},"JTs":{"r":26,"c":74},"J9s":{"r":38,"c":62},"J8s":{"c":4},"T9s":{"r":35,"c":65},"T8s":{"r":49,"c":51},"98s":{"r":20,"c":80},"97s":{"r":7,"c":26},"87s":{"r":49,"c":51},"76s":"c","75s":{"c":4},"65s":{"r":34,"c":66},"54s":{"r":33,"c":67},"AKo":{"r":63,"c":37},"AQo":{"r":34,"c":66},"AJo":{"r":35,"c":65},"ATo":{"r":16},"KQo":{"r":44,"c":56},"KJo":{"r":8,"c":20},"QJo":{"r":9}}},
+  {pid:'gw-sb-hj', g:'3BET・コール', name:'SB vs HJオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTGはフォールドしてHJが2.5xオープン、CO・BTNはフォールド）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。SBの、3BET（12x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","KK":"r","QQ":"r","JJ":{"r":54,"c":46},"TT":{"r":36,"c":64},"99":{"r":28,"c":72},"88":{"r":20,"c":80},"77":{"r":13,"c":87},"66":{"r":14,"c":86},"55":{"r":7,"c":93},"44":{"c":77},"33":{"c":28},"22":{"c":38},"AKs":"r","AQs":{"r":81,"c":19},"AJs":{"r":49,"c":51},"ATs":{"r":30,"c":70},"A9s":{"r":23,"c":77},"A8s":{"r":22,"c":78},"A7s":{"r":27,"c":73},"A6s":{"r":25,"c":44},"A5s":{"r":73,"c":27},"A4s":{"r":52,"c":48},"A3s":{"r":33,"c":67},"A2s":{"r":6},"KQs":"r","KJs":{"r":56,"c":44},"KTs":{"r":48,"c":52},"K9s":{"r":17,"c":75},"QJs":{"r":72,"c":28},"QTs":{"r":40,"c":60},"Q9s":{"r":5},"JTs":{"r":48,"c":52},"J9s":{"r":19,"c":56},"T9s":{"r":62,"c":38},"T8s":{"c":16},"98s":{"r":10,"c":39},"87s":{"r":28,"c":13},"76s":{"r":20,"c":26},"65s":{"r":34,"c":27},"54s":{"r":24,"c":35},"AKo":{"r":79,"c":21},"AQo":{"r":48,"c":52},"AJo":{"c":39},"KQo":{"r":24,"c":67}}},
+  {pid:'gw-btn-all', g:'3BET・コール', name:'BTNディフェンス まとめ（UTG〜COオープン）', rakes:['nr'],
+ t:[['u','UTGから','U','#B03A2E'],['h','HJから','H','#D9822B'],['c','COから','C','#E8C547']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・2.5xオープン）の3つの表（BTN vs UTG・HJ・CO）を1つにまとめたものです。コールと3BETは区別せず、合わせて「守る」として扱います。色は「その席のオープンから守り始める」ことを表します。たとえばHJの色のマスは、UTGのオープンにはフォールドして、HJ・COのオープンには守ります。1つのマスに複数の色があるときは、その割合だけ早い席から守ります（UTGの色が30%・HJの色が20%なら、UTGに30%、HJに50%で守ります）。オープンの席ごとに守る割合は、UTG 16.6%・HJ 18.7%・CO 21.0%です（手全体に対する割合。誤差は1〜2%ほど）。塗っていないマスはどの席でもフォールドです。',
+   cells:{"AA":"u","KK":"u","QQ":"u","JJ":"u","TT":"u","99":"u","88":"u","77":"u","66":"u","55":"u","44":"u","33":{"u":52,"h":30,"c":18},"22":{"u":41,"h":9,"c":5},"AKs":"u","AQs":"u","AJs":"u","ATs":"u","A9s":"u","A8s":"u","A7s":"u","A6s":{"u":59,"h":41},"A5s":"u","A4s":"u","A3s":"u","A2s":{"u":44,"h":56},"KQs":"u","KJs":"u","KTs":"u","K9s":"u","K8s":{"u":20,"h":56,"c":24},"K7s":{"u":28,"h":20,"c":52},"K6s":{"c":29},"K5s":{"h":12,"c":42},"QJs":"u","QTs":"u","Q9s":{"u":47,"h":53},"Q8s":{"h":4,"c":47},"JTs":"u","J9s":"u","J8s":{"h":4,"c":9},"T9s":"u","T8s":"u","98s":{"u":83,"h":17},"97s":{"h":33,"c":40},"87s":{"u":78,"h":22},"76s":"u","75s":{"h":4},"65s":"u","54s":"u","AKo":"u","AQo":"u","AJo":{"u":45,"h":55},"ATo":{"h":16,"c":74},"KQo":"u","KJo":{"u":6,"h":22,"c":50},"QJo":{"h":9,"c":38},"JTo":{"c":8}}},
 ];
 const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
 function makeFromPreset(p, rake){
@@ -1074,13 +1086,13 @@ function stats(c){
 }
 
 // 「まとめ」の表 = 席ごとの表を1つにまとめたもの（全席をまとめたオープン表、BBディフェンスのまとめ表）
-const SUM_PIDS = ['rfi-gw', 'gw-bb-all'];
+const SUM_PIDS = ['rfi-gw', 'gw-bb-all', 'gw-btn-all'];
 const isSum = c => SUM_PIDS.includes(String(c.pid || '').replace(/-(nr|nl10)$/, ''));
 const G_ORDER = ['オープン（RFI）', 'BBディフェンス', '3BET・コール', 'オープンして3BETされた時'];
 // 表の並び: グループ → ノーレーキが先・GGR&Gが後（グループの中で、レーキごとにまとめる）→ まとめ → UTG → HJ → CO → BTN → SB の順
 const C_ORDER = ['rfi-gw', 'rfi-sb-gw',
   'gw-bb-all', 'gw-bb-utg', 'gw-bb-hj', 'gw-bb-co', 'gw-bb-btn', 'gw-bb-sb', 'gw-bb-sblimp',
-  'gw-btn-utg', 'gw-sb-utg', 'gw-btn-co', 'gw-sb-co', 'gw-sb-btn',
+  'gw-btn-all', 'gw-btn-utg', 'gw-sb-utg', 'gw-btn-hj', 'gw-sb-hj', 'gw-btn-co', 'gw-sb-co', 'gw-sb-btn',
   'gw-utg-btn3b','gw-utg-sb3b','gw-utg-bb3b','gw-hj-btn3b','gw-hj-sb3b','gw-hj-bb3b','gw-co-btn3b','gw-co-sb3b','gw-co-bb3b','gw-btn-sb3b','gw-btn-bb3b'];
 const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length : i; };
 const cRank = c => { const i = C_ORDER.indexOf(String(c.pid || '').replace(/-(nr|nl10)$/, '')); return i < 0 ? C_ORDER.length : i; };
@@ -1316,7 +1328,7 @@ const QSC = [{k:'open', label:'オープン'}, {k:'rutg', label:'UTGオープン
   {k:'b3utg', label:'UTGでオープン→3BETされた'}, {k:'b3hj', label:'HJでオープン→3BETされた'}, {k:'b3co', label:'COでオープン→3BETされた'}, {k:'b3btn', label:'BTNでオープン→3BETされた'}];
 const QRESP = {
   rutg: {opener:'UTG', size:2.5, heroes:{BTN:['gw-btn-utg', 8.5, 8], SB:['gw-sb-utg', 11.5, 10], BB:['gw-bb-utg', 12.5, 11]}},
-  rhj: {opener:'HJ', size:2.5, heroes:{BB:['gw-bb-hj', 12.5]}},
+  rhj: {opener:'HJ', size:2.5, heroes:{BTN:['gw-btn-hj', 8.5], SB:['gw-sb-hj', 12], BB:['gw-bb-hj', 12.5]}},
   rco: {opener:'CO', size:2.5, heroes:{BTN:['gw-btn-co', 8.5], SB:['gw-sb-co', 11.5], BB:['gw-bb-co', 13]}},
   rbtn: {opener:'BTN', size:2.5, heroes:{SB:['gw-sb-btn', 11.5, 9.5], BB:['gw-bb-btn', 13, 10.5]}},
   rsb: {opener:'SB', size:3.5, heroes:{BB:['gw-bb-sb', 10.5]}},
