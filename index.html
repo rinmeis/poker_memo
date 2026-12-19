@@ -277,6 +277,13 @@ textarea.body:focus{border-color:var(--gold)}
 .qg div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:3px;background:rgba(var(--ov),.07);color:var(--muted);font-size:clamp(9px,2.8vw,12px);font-weight:700;overflow:hidden}
 .qg div.on{background:var(--gold);color:var(--on-gold)}
 .qgo{display:flex;gap:8px;margin-top:14px}
+.bp-row{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;min-height:48px;padding:9px 12px;margin-bottom:8px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.bp-row b{font-size:14px}
+.bp-row span{font-size:12px;color:var(--muted)}
+#c-bd{margin:6px 4px 0}
+.bd-res{display:flex;align-items:center;gap:14px;margin:10px 0 4px;font-size:13px;line-height:1.7}
+.bd-score{font-size:40px;font-weight:700;color:var(--gold);line-height:1;white-space:nowrap}
+.bd-score small{font-size:18px}
 .qgo .btn{flex:1;padding:0 8px}
 
 .thm{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:6px 0 14px}
@@ -342,6 +349,7 @@ textarea.body:focus{border-color:var(--gold)}
     </header>
     <div class="scroll">
       <button class="btn primary" data-a="q-open" style="width:100%;margin-bottom:10px">レンジテスト（ハンドを配って判定）</button>
+      <button class="btn ghost" data-a="b-open" style="width:100%;margin-bottom:10px">レンジを作る練習（白紙から塗って答え合わせ）</button>
       <div class="chips fit" id="r-rake"></div>
       <div id="r-items"></div>
       <div class="menu-b" style="padding:6px 0 0">
@@ -364,6 +372,7 @@ textarea.body:focus{border-color:var(--gold)}
       <div class="lg" id="c-lg"></div>
       <div class="fq" id="c-fq" hidden><span>頻度</span><span id="c-fqchips" style="display:contents"></span><input id="c-fq-in" type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="頻度（1〜100）"><span>%</span></div>
       <div class="rg" id="c-grid"></div>
+      <div id="c-bd" hidden></div>
       <p class="rinfo" id="c-info"></p>
       <p class="rsum" id="c-sum"></p>
       <p class="rdesc" id="c-desc"></p>
@@ -421,6 +430,13 @@ textarea.body:focus{border-color:var(--gold)}
   </div>
 </div>
 
+<div class="bg" id="bp-bg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sh-h"><h3>どの表を作りますか？</h3><button class="ib" data-a="bp-close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="sh-b" id="bp-list"></div>
+  </div>
+</div>
+
 <div class="bg" id="ce-bg" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sh-h"><h3>区分を編集</h3><button class="ib" data-a="ce-close" aria-label="閉じる"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -446,7 +462,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.13';
+const VERSION = 'ver.1.3.14';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -742,6 +758,7 @@ function toast(m){
 /* ---------- 画面切替 ---------- */
 function show(name){
   screen = name;
+  if (name !== 'chart') RS.build = null;   // 「作る練習」は、表の画面を出ている間だけ
   if (name === 'list') renderList();
   if (name === 'tags') renderTags();
   if (name === 'ranges') renderRanges();
@@ -1015,6 +1032,10 @@ const PRESETS = [
  t:[['r','4BET','R','#B03A2E'],['c','コール','C','#2E8B57'],['f','フォールド','F','#4A78A8']],
    desc:'GTO Wizard の画面（6Max cEV・100bb・UTG〜BTNはフォールドしてSBが3.5xにレイズして、BBが10.5xに3BETした時）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜3%ほど）。SBがレイズする手のうち、BBの3BETに対する4BET（22.5x。オールインの0.9%も含む）・コール・フォールドの頻度です。青（フォールド）も色を付けてあるので、何も塗っていないマスは「SBがそもそもレイズしない手」です。SBが一部しかレイズしない手も、レイズした時の割合で書いてあります。この表の上に出る%は、一部しかレイズしない手も全部レイズするものとして数えるため、大きめに出ます。本当の割合は、GTO Wizard の画面の合計（SBがレイズした手の中で、4BET 16.4%・オールイン 0.9%・コール 31.2%・フォールド 51.5%）です。',
    cells:{"AA":"r","KK":"r","QQ":"r","JJ":{"r":73,"c":27},"TT":{"r":28,"c":72},"99":{"r":6,"c":94},"88":"c","77":{"r":10,"c":90},"66":{"r":22,"c":78},"55":{"r":6,"c":94},"44":"c","33":"c","22":"c","AKs":"r","AQs":"c","AJs":"c","ATs":{"r":19,"c":81},"A9s":{"r":9,"c":91},"A8s":"c","A7s":{"r":42,"c":58},"A5s":{"r":43,"c":57},"A4s":{"r":80,"c":20},"KQs":"c","KJs":{"r":6,"c":94},"KTs":{"r":15,"c":85},"K9s":"c","K7s":"c","K5s":"r","K4s":{"r":94,"c":6},"K3s":"f","K2s":"f","QJs":{"r":20,"c":80},"QTs":"c","Q9s":"c","Q8s":"c","Q7s":"f","Q6s":"f","Q5s":"f","Q4s":"f","Q3s":"f","Q2s":"f","JTs":{"r":16,"c":84},"J9s":{"r":37,"c":63},"J8s":{"r":6,"c":94},"J7s":"f","J6s":"f","J5s":"f","J4s":"f","J3s":"f","J2s":"f","T9s":{"r":33,"c":67},"T6s":"f","T5s":"f","97s":{"r":23,"c":77},"96s":"f","95s":"f","87s":{"r":11,"c":89},"86s":"c","85s":"f","76s":{"r":9,"c":91},"75s":{"c":59,"f":41},"74s":"f","65s":{"r":23,"c":77},"64s":{"c":6,"f":94},"63s":"f","54s":{"r":10,"c":90},"53s":"f","43s":"f","AKo":"r","AQo":{"r":85,"c":15},"AJo":{"r":95,"c":5},"ATo":{"r":14,"f":86},"A9o":"f","A8o":"f","A7o":"f","A6o":"f","A5o":"f","A4o":"f","KQo":{"r":51,"c":49},"KJo":{"r":63,"f":37},"KTo":"f","K9o":"f","K8o":"f","K7o":"f","K6o":"f","QJo":"f","QTo":"f","Q9o":"f","Q8o":"f","JTo":"f","J9o":"f","J8o":"f","T9o":"f","T8o":"f","98o":"f","87o":"f","76o":"f"}},
+  {pid:'gw-utg-all', g:'3BET・コール', name:'UTGオープン 対他のまとめ（HJ・SB・CO・BTN・BB）', rakes:['nr'],
+ t:[['h','HJから','H','#D9822B'],['s','SBから','S','#2F6DB5'],['c','COから','C','#E8C547'],['b','BTNから','B','#2E8B57'],['z','BBだけ','BB','#7D4FB5']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTGが2.5xオープン）の5つの表（HJ・SB・CO・BTN・BB が応じる表）を1つにまとめたものです。コールと3BETは区別せず、合わせて「守る」として扱います。色は「その席から守る」ことを表します。たとえばBTNの色のマスは、HJ・SB・COは守らず、BTNとBBだけが守ります。1つのマスに複数の色があるときは、その割合だけ狭く守る席から守ります。守る範囲が狭い順（HJ → SB → CO → BTN → BB）に並べています。SBはCOより少し狭く守るので、COより前に置きました（席の位置の順ではありません）。席どうしで守る手が少しずれる手は、狭い席の頻度に合わせてあるので、実際の表との差は1〜2%ほどです。席ごとに守る割合は、HJ 11.0%・SB 12.9%・CO 13.4%・BTN 16.6%・BB 30.9%です（手全体に対する割合）。塗っていないマスは、どの席も守りません。',
+   cells:{"AA":"h","KK":"h","QQ":"h","JJ":"h","TT":"h","99":"h","88":"h","77":"h","66":{"h":64,"s":36},"55":{"h":33,"s":67},"44":{"h":15,"s":21,"b":64},"33":{"h":10,"s":14,"b":28,"z":48},"22":{"s":31,"b":10,"z":59},"AKs":"h","AQs":"h","AJs":"h","ATs":"h","A9s":"h","A8s":{"h":67,"s":33},"A7s":{"h":28,"s":38,"c":1,"b":33},"A6s":{"b":59,"z":41},"A5s":"h","A4s":"h","A3s":{"h":19,"s":28,"c":34,"b":19},"A2s":{"b":44,"z":56},"KQs":"h","KJs":"h","KTs":"h","K9s":{"h":23,"s":31,"c":41,"b":5},"K8s":{"b":20,"z":80},"K7s":{"c":6,"b":22,"z":72},"K6s":"z","K5s":"z","K4s":"z","K3s":"z","K2s":"z","QJs":"h","QTs":"h","Q9s":{"b":47,"z":53},"Q8s":"z","Q7s":"z","Q6s":{"z":79},"Q5s":"z","Q4s":{"z":55},"JTs":"h","J9s":{"s":22,"c":5,"b":73},"J8s":"z","J7s":"z","T9s":{"h":56,"s":44},"T8s":{"s":5,"c":1,"b":94},"T7s":"z","T6s":{"z":27},"98s":{"s":18,"b":65,"z":17},"97s":"z","96s":"z","95s":{"z":5},"87s":{"h":20,"s":19,"b":39,"z":22},"86s":"z","85s":"z","76s":{"h":33,"s":9,"b":58},"75s":"z","74s":"z","65s":{"h":75,"s":3,"c":9,"b":13},"64s":"z","63s":{"z":91},"54s":{"h":60,"c":18,"b":22},"53s":"z","52s":{"z":75},"43s":"z","42s":{"z":29},"AKo":"h","AQo":{"h":68,"s":32},"AJo":{"b":45,"z":55},"ATo":"z","A9o":{"z":28},"KQo":{"h":23,"s":12,"c":18,"b":47},"KJo":{"b":6,"z":94},"KTo":{"z":70},"QJo":{"z":81},"QTo":{"z":55},"JTo":"z","T9o":{"z":34},"65o":{"z":12}}},
 ];
 const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
 function makeFromPreset(p, rake){
@@ -1100,8 +1121,8 @@ function saveRanges(){
 }
 let labelMode = 'pos';
 try { if (localStorage.getItem(RVKEY) === 'plain') labelMode = 'plain'; } catch(e) {}
-const RS = {rake:'all', sum:false, cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
-const curChart = () => RC.find(c => c.id === RS.cur);
+const RS = {build:null, rake:'all', sum:false, cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
+const curChart = () => RS.build ? (RS.build.phase === 'result' && RS.build.view === 'ans' ? RS.build.ans : RS.build.draft) : RC.find(c => c.id === RS.cur);
 const catOf = (c, k) => c.cats.find(x => x.id === k);
 // 区分ごとの手数（通り）。混合の手は、割合を掛けて数える
 function stats(c){
@@ -1114,13 +1135,13 @@ function stats(c){
 }
 
 // 「まとめ」の表 = 席ごとの表を1つにまとめたもの（全席をまとめたオープン表、BBディフェンスのまとめ表）
-const SUM_PIDS = ['rfi-gw', 'gw-bb-all', 'gw-btn-all'];
+const SUM_PIDS = ['rfi-gw', 'gw-bb-all', 'gw-btn-all', 'gw-utg-all'];
 const isSum = c => SUM_PIDS.includes(String(c.pid || '').replace(/-(nr|nl10)$/, ''));
 const G_ORDER = ['オープン（RFI）', 'BBディフェンス', '3BET・コール', 'オープンして3BETされた時'];
 // 表の並び: グループ → ノーレーキが先・GGR&Gが後（グループの中で、レーキごとにまとめる）→ まとめ → UTG → HJ → CO → BTN → SB の順
 const C_ORDER = ['rfi-gw', 'rfi-sb-gw',
   'gw-bb-all', 'gw-bb-utg', 'gw-bb-hj', 'gw-bb-co', 'gw-bb-btn', 'gw-bb-sb', 'gw-bb-sblimp',
-  'gw-btn-all', 'gw-hj-utg', 'gw-co-utg', 'gw-btn-utg', 'gw-sb-utg', 'gw-co-hj', 'gw-btn-hj', 'gw-sb-hj', 'gw-btn-co', 'gw-sb-co', 'gw-sb-btn',
+  'gw-btn-all', 'gw-utg-all', 'gw-hj-utg', 'gw-co-utg', 'gw-btn-utg', 'gw-sb-utg', 'gw-co-hj', 'gw-btn-hj', 'gw-sb-hj', 'gw-btn-co', 'gw-sb-co', 'gw-sb-btn',
   'gw-utg-hj3b','gw-utg-co3b','gw-utg-btn3b','gw-utg-sb3b','gw-utg-bb3b','gw-hj-co3b','gw-hj-btn3b','gw-hj-sb3b','gw-hj-bb3b','gw-co-btn3b','gw-co-sb3b','gw-co-bb3b','gw-btn-sb3b','gw-btn-bb3b','gw-sb-bb3b'];
 const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length : i; };
 const cRank = c => { const i = C_ORDER.indexOf(String(c.pid || '').replace(/-(nr|nl10)$/, '')); return i < 0 ? C_ORDER.length : i; };
@@ -1170,14 +1191,18 @@ function renderGrid(c){
   let h = '';
   for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) h += `<div data-a="r-cell" data-h="${handName(i, j)}"></div>`;
   g.innerHTML = h;
-  g.querySelectorAll('[data-h]').forEach(el => setCellEl(el, c, el.dataset.h));
+  paintAll(c);
 }
 function renderChartMeta(c){
+  if (RS.build && RS.build.phase === 'result' && RS.build.view === 'diff'){
+    $('#c-lg').innerHTML = '<span class="cchip" style="pointer-events:none"><b style="color:#2E8B57">◎</b> ずれ15%以内</span><span class="cchip" style="pointer-events:none"><b style="color:#D9822B">△</b> 40%以内</span><span class="cchip" style="pointer-events:none"><b style="color:#B03A2E">✕</b> それ以上</span>';
+    $('#c-sum').innerHTML = ''; $('#c-undo').hidden = true; infoLine(c); return;
+  }
   const s = stats(c);
   $('#c-lg').innerHTML = RS.edit
     ? [...c.cats.map(x => `<button class="cchip${RS.brush === x.id ? ' on' : ''}" data-a="r-brush" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)}</button>`),
         `<button class="cchip${!RS.brush ? ' on' : ''}" data-a="r-brush" data-k="">消す</button>`,
-        `<button class="cchip edit" data-a="ce-open">区分を編集</button>`].join('')
+        ...(RS.build ? [] : [`<button class="cchip edit" data-a="ce-open">区分を編集</button>`])].join('')
     : c.cats.map(x => `<button class="cchip${RS.hl === x.id ? ' on' : ''}" data-a="r-hl" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)} <em>${pct(s.t[x.id] || 0)}</em></button>`).join('');
   let run = 0;
   const parts = c.cats.map(x => { run += s.t[x.id] || 0; return `${esc(x.n)} ${pct(run)}`; });
@@ -1187,6 +1212,7 @@ function renderChartMeta(c){
 }
 function infoLine(c){
   const el = $('#c-info');
+  if (RS.build && RS.build.phase === 'result'){ bInfo(); return; }
   if (RS.edit){ el.textContent = '区分と頻度を選んで、マスをタップかなぞって塗ります。同じ区分・同じ頻度のマスをもう一度触ると、その区分だけ消えます（「消す」はマス全体）。合計が100%を超える時は、ほかの区分から減ります。'; el.style.color = 'var(--muted)'; return; }
   el.style.color = '';
   if (!RS.sel){ el.textContent = 'マスをタップすると、その手の内訳が出ます。上の区分をタップすると、その色を含むマスだけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
@@ -1196,6 +1222,9 @@ function infoLine(c){
   el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}`;
 }
 function renderChart(){
+  if (RS.build){ renderBuild(); return; }
+  $('#c-mode').hidden = false; $('#c-mode').className = 'seg c2'; $('#c-label').hidden = false; $('#c-bd').hidden = true;
+  document.querySelector('#s-chart [data-a="r-menu"]').hidden = false;
   const c = curChart();
   if (!c){ show('ranges'); return; }
   $('#c-title').textContent = c.name;
@@ -1262,7 +1291,8 @@ function endPaint(e){
   paint = null;
   if (p.changed && c){
     RS.undo.push(p.snap); if (RS.undo.length > 30) RS.undo.shift();
-    c.updatedAt = isoNow(); saveRanges(); renderChartMeta(c);
+    if (!RS.build){ c.updatedAt = isoNow(); saveRanges(); }
+    renderChartMeta(c);
   }
 }
 gridEl.addEventListener('pointerup', endPaint);
@@ -1300,6 +1330,7 @@ let chartBack = 'ranges';   // 表の画面の「戻る」の行き先（レン�
 function openChart(id, edit, back){
   const c = RC.find(x => x.id === id);
   if (!c) return;
+  RS.build = null;
   chartBack = back || 'ranges';
   RS.cur = id; RS.edit = !!edit; RS.hl = null; RS.sel = null; RS.undo = []; RS.brush = c.cats[0].id;
   show('chart');
@@ -1346,6 +1377,111 @@ async function commitCe(){
   if (RS.hl && !keep.has(RS.hl)) RS.hl = null;
   $('#ce-bg').hidden = true; ce = null;
   renderChart();
+}
+
+/* ---------- レンジを作る練習（白紙から塗って答え合わせ） ---------- */
+const BKEY = 'pm_build';
+let BSTAT = {};
+try { BSTAT = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch(e) { BSTAT = {}; }
+const bKey = c => c.pid || c.id;
+let bpRake = 'nr';
+function renderBp(){
+  const list = RC.filter(c => c.rake === bpRake && Object.keys(c.cells).length).sort(chartCmp);
+  const groups = new Map();
+  list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
+  $('#bp-list').innerHTML = `<div class="chips sm">${[['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(bpRake === k ? 'on' : '', 'bp-rake', k, l)).join('')}</div>` +
+    (list.length ? [...groups.entries()].sort((a, b) => gRank(a[0]) - gRank(b[0])).map(([g, cs]) => `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` +
+      cs.map(c => { const st = BSTAT[bKey(c)]; return `<button class="bp-row" data-a="b-start" data-id="${esc(c.id)}"><b>${esc(c.name)}</b><span>${st ? `前回 ${st.last}% ・ 最高 ${st.best}% ・ ${st.n}回` : 'まだ挑戦していません'}</span></button>`; }).join('')).join('') :
+      '<p class="hint">この条件の表はありません。</p>');
+}
+function startBuild(id){
+  const ans = RC.find(x => x.id === id);
+  if (!ans) return;
+  const draft = {id:'__draft', pid:'', g:ans.g, name:ans.name, rake:ans.rake, desc:'', cats:JSON.parse(JSON.stringify(ans.cats)), cells:{}};
+  $('#bp-bg').hidden = true;
+  chartBack = 'ranges';
+  RS.build = {ans, draft, phase:'paint', view:'me', res:null};
+  RS.cur = '__draft'; RS.edit = true; RS.hl = null; RS.sel = null; RS.undo = []; RS.brush = draft.cats[0].id; RS.freq = 100;
+  show('chart');
+  $('#c-scroll').scrollTop = 0;
+}
+async function leaveBuild(){
+  const B = RS.build;
+  if (B.phase === 'paint' && Object.keys(B.draft.cells).length && !(await ask({msg:'塗った内容は消えます。やめますか？', ok:'やめる', danger:true}))) return;
+  show('ranges');
+}
+// 正解と、あなたの塗りのずれ（%）。区分ごとの頻度の差とフォールドの差を合わせて半分にしたもの
+function bCompare(ans, dr){
+  const cells = {}, n = {ok:0, near:0, ng:0}; let w = 0, ws = 0, miss = 0, extra = 0;
+  HANDS.forEach(h => {
+    const a = cellMix(ans, h), u = cellMix(dr, h), ka = Object.keys(a).length, ku = Object.keys(u).length;
+    if (!ka && !ku) return;
+    let d = 0, sa = 0, su = 0;
+    new Set([...Object.keys(a), ...Object.keys(u)]).forEach(k => { const x = a[k] || 0, y = u[k] || 0; d += Math.abs(x - y); sa += x; su += y; });
+    d = (d + Math.abs(sa - su)) / 2;
+    const g = d <= 15 ? 'ok' : d <= 40 ? 'near' : 'ng', cw = combosOf(h);
+    n[g]++; w += cw; ws += cw * (100 - d);
+    if (ka && !ku) miss++;
+    if (!ka && ku) extra++;
+    cells[h] = {d: Math.round(d), g};
+  });
+  return {cells, n, miss, extra, score: w ? Math.round(ws / w) : 0};
+}
+function bCheck(){
+  const B = RS.build;
+  if (!Object.keys(B.draft.cells).length){ toast('まだ何も塗っていません'); return; }
+  const res = bCompare(B.ans, B.draft), k = bKey(B.ans), old = BSTAT[k];
+  res.prev = old ? old.last : null;
+  BSTAT[k] = {last: res.score, best: Math.max(res.score, old ? old.best : 0), n: (old ? old.n : 0) + 1};
+  try { localStorage.setItem(BKEY, JSON.stringify(BSTAT)); } catch(e) {}
+  B.res = res; B.phase = 'result'; B.view = 'diff';
+  RS.edit = false; RS.sel = null; RS.hl = null; RS.undo = [];
+  renderChart();
+  $('#c-scroll').scrollTop = 0;
+}
+function setDiffCell(el, h){
+  const g = RS.build.res.cells[h];
+  el.style.background = g ? {ok:'#2E8B57', near:'#D9822B', ng:'#B03A2E'}[g.g] : '';
+  el.style.color = g ? '#fff' : ''; el.style.textShadow = ''; el.style.opacity = '';
+  el.classList.toggle('sel', RS.sel === h);
+  el.innerHTML = `${h}${g ? `<span>${{ok:'◎', near:'△', ng:'✕'}[g.g]}</span>` : ''}`;
+}
+function paintAll(c){
+  const diff = RS.build && RS.build.phase === 'result' && RS.build.view === 'diff';
+  document.querySelectorAll('#c-grid [data-h]').forEach(el => diff ? setDiffCell(el, el.dataset.h) : setCellEl(el, c, el.dataset.h));
+}
+function bInfo(){
+  const B = RS.build, h = RS.sel, el = $('#c-info');
+  if (!h){ el.textContent = 'マスをタップすると、あなたの塗りと正解の違いが出ます。'; el.style.color = 'var(--muted)'; return; }
+  el.style.color = '';
+  const fmt = c => { const m = cellMix(c, h); let s = 0; const p = c.cats.filter(x => x.id in m).map(x => { s += m[x.id]; return `${esc(x.n)} ${m[x.id]}%`; }); if (s < 100) p.push(`フォールド ${100 - s}%`); return p.join(' / '); };
+  const g = B.res.cells[h];
+  el.innerHTML = `<b>${esc(h)}</b>${g ? `（ずれ ${g.d}%）` : ''}<br>あなた: ${fmt(B.draft)}<br>正解: ${fmt(B.ans)}`;
+}
+function renderBuildBar(){
+  const B = RS.build, el = $('#c-bd');
+  el.hidden = false;
+  (B.phase === 'result' ? $('#c-info') : $('#c-grid')).after(el);   // 答え合わせのあとは、マスの内訳の下にボタン
+  if (B.phase === 'paint'){
+    el.innerHTML = '<div class="qgo"><button class="btn ghost" data-a="b-clear">全部消す</button><button class="btn primary" data-a="b-check">答え合わせ</button></div><p class="hint" style="margin-top:10px">正解は見えません。区分と頻度を選んで塗り、できたら「答え合わせ」を押してください。</p>';
+    return;
+  }
+  const r = B.res, st = BSTAT[bKey(B.ans)];
+  el.innerHTML = `<div class="bd-res"><div class="bd-score">${r.score}<small>%</small></div><div><b>一致度</b>（組み合わせ数で重み付け）<br>◎ ${r.n.ok}手 ・ △ ${r.n.near}手 ・ ✕ ${r.n.ng}手<br>もれ ${r.miss}手（正解にあるのに空）・余計 ${r.extra}手（正解にないのに塗った）</div></div>` +
+    `<p class="hint">前回 ${r.prev == null ? '—' : r.prev + '%'} ・ 最高 ${st.best}% ・ ${st.n}回目</p>` +
+    '<div class="qgo"><button class="btn ghost" data-a="b-pick">別の表を選ぶ</button><button class="btn primary" data-a="b-again">もう一度</button></div>';
+}
+function renderBuild(){
+  const B = RS.build, c = curChart(), res = B.phase === 'result';
+  $('#c-title').textContent = B.ans.name;
+  $('#c-sub').textContent = `${RAKE[B.ans.rake]} · ${res ? '答え合わせ' : '白紙から作る'}`;
+  $('#c-mode').hidden = !res; $('#c-mode').className = 'seg c3';
+  $('#c-mode').innerHTML = [['diff','ちがい'],['me','あなたの塗り'],['ans','正解']].map(([k, l]) => `<button class="${B.view === k ? 'on' : ''}" data-a="b-view" data-v="${k}">${l}</button>`).join('');
+  $('#c-label').hidden = res;
+  $('#c-label').innerHTML = [['plain','手札のみ'],['pos','手札＋区分']].map(([k, l]) => `<button class="${labelMode === k ? 'on' : ''}" data-a="r-label" data-v="${k}">${l}</button>`).join('');
+  document.querySelector('#s-chart [data-a="r-menu"]').hidden = true;
+  $('#c-desc').textContent = res ? B.ans.desc : '';
+  renderChartMeta(c); renderFreq(); renderGrid(c); renderBuildBar();
 }
 
 /* ---------- レンジテスト ---------- */
@@ -1676,7 +1812,19 @@ document.addEventListener('click', async e => {
     case 'r-rakef': RS.rake = v; renderRanges(); break;
     case 'r-sumf': RS.sum = !RS.sum; renderRanges(); break;
     case 'r-open': openChart(el.dataset.id, false); break;
-    case 'r-back': show(chartBack); break;
+    case 'r-back': if (RS.build){ await leaveBuild(); break; } show(chartBack); break;
+    case 'b-open': renderBp(); $('#bp-bg').hidden = false; break;
+    case 'b-pick': renderBp(); $('#bp-bg').hidden = false; break;
+    case 'bp-close': $('#bp-bg').hidden = true; break;
+    case 'bp-rake': bpRake = v; renderBp(); break;
+    case 'b-start': startBuild(el.dataset.id); break;
+    case 'b-again': startBuild(RS.build.ans.id); break;
+    case 'b-check': bCheck(); break;
+    case 'b-view': RS.build.view = v; RS.sel = null; RS.hl = null; renderChart(); break;
+    case 'b-clear':
+      if (!Object.keys(RS.build.draft.cells).length) break;
+      if (await ask({msg:'塗ったマスをすべて消しますか？', ok:'消す', danger:true})){ RS.build.draft.cells = {}; RS.undo = []; renderChart(); }
+      break;
     case 'r-new': openRcSheet('new'); break;
     case 'r-menu': openRcSheet('edit'); break;
     case 'r-seed': {
@@ -1693,21 +1841,21 @@ document.addEventListener('click', async e => {
     case 'r-freq': RS.freq = +v; $('#c-fq-in').value = RS.freq; renderFreq(); break;
     case 'r-hl': {
       const c = curChart(); RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
-      renderChartMeta(c); document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      renderChartMeta(c); paintAll(c);
       break;
     }
     case 'r-cell': {
       if (RS.edit) break;
       const c = curChart(); RS.sel = RS.sel === el.dataset.h ? null : el.dataset.h;
-      document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      paintAll(c);
       infoLine(c);
       break;
     }
     case 'r-undo': {
       const c = curChart(), s = RS.undo.pop();
       if (!c || s === undefined) break;
-      c.cells = JSON.parse(s); c.updatedAt = isoNow(); saveRanges();
-      renderChartMeta(c); document.querySelectorAll('#c-grid [data-h]').forEach(e => setCellEl(e, c, e.dataset.h));
+      c.cells = JSON.parse(s); if (!RS.build){ c.updatedAt = isoNow(); saveRanges(); }
+      renderChartMeta(c); paintAll(c);
       break;
     }
     case 'rc-close': $('#rc-bg').hidden = true; rcs = null; break;
