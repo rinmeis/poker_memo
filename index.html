@@ -412,7 +412,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.5';
+const VERSION = 'ver.1.3.6';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -977,17 +977,24 @@ function stats(c){
   return {t, all};
 }
 
-const G_ORDER = ['オープン（RFI）', '3BET・コール', 'BBディフェンス', 'オープンして3BETされた時'];
+const G_ORDER = ['オープン（RFI）', 'BBディフェンス', '3BET・コール', 'オープンして3BETされた時'];
+// 表の並び: グループ → グループの中（まとめ → UTG → HJ → CO → BTN → SB の順）→ ノーレーキが上、GGR&Gが下
+const C_ORDER = ['rfi-gw', 'rfi-sb-gw',
+  'gw-bb-all', 'gw-bb-utg', 'gw-bb-hj', 'gw-bb-co', 'gw-bb-btn', 'gw-bb-sb', 'gw-bb-sblimp',
+  'gw-btn-utg', 'gw-sb-utg', 'gw-btn-co', 'gw-sb-co', 'gw-sb-btn',
+  'gw-utg-btn3b'];
+const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length : i; };
+const cRank = c => { const i = C_ORDER.indexOf(String(c.pid || '').replace(/-(nr|nl10)$/, '')); return i < 0 ? C_ORDER.length : i; };
+const chartCmp = (a, b) => gRank(a.g) - gRank(b.g) || cRank(a) - cRank(b) || (a.rake === 'nl10') - (b.rake === 'nl10');
 function renderRanges(){
   const list = RC.filter(c => RS.rake === 'all' || c.rake === RS.rake);
   $('#r-count').textContent = `${list.length}表`;
   $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
   const groups = new Map();
   list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
-  // グループの並び: オープン → 3BET・コール → BBディフェンス → オープンして3BETされた時 → 自分で作ったグループ（保存されている順）
-  const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length : i; };
+  // グループの並び: オープン → BBディフェンス → 3BET・コール → オープンして3BETされた時 → 自分で作ったグループ（保存されている順）
   $('#r-items').innerHTML = list.length ? [...groups.entries()].sort((a, b) => gRank(a[0]) - gRank(b[0])).map(([g, cs]) =>
-    `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` + cs.map(c => {
+    `<h2 class="lb" style="margin-top:6px">${esc(g)}</h2>` + cs.slice().sort(chartCmp).map(c => {
       const s = stats(c);
       let th = '';
       for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++){
@@ -1333,7 +1340,7 @@ function qRangeHtml(){
   if (!cfg.rangeOn) return h;
   h += `<div class="chips wrap">${[['all','全部'],['none','全部消す'],['pair','ペア'],['suited','スーテッド'],['bway','ブロードウェイ']].map(([k, l]) => chip('tg', 'q-rp', k, l)).join('')}${chip('tg', 'q-rsrc', '', '表から読み込む' + (QZ.rOpen ? ' ▲' : ' ▼'))}</div>`;
   if (QZ.rOpen){
-    const cs = RC.filter(c => c.rake === cfg.rake);
+    const cs = RC.filter(c => c.rake === cfg.rake).sort(chartCmp);
     h += `<div class="seg c2" style="margin-bottom:8px">${[['in','参加する手'],['mix','混合の手だけ']].map(([k, l]) => `<button class="${QZ.rsm === k ? 'on' : ''}" data-a="q-rsm" data-v="${k}">${l}</button>`).join('')}</div>` +
       `<div class="chips wrap">${cs.length ? cs.map(c => chip('', 'q-rc', c.id, esc(c.name))).join('') : '<span class="hint">このレーキの表がありません。</span>'}</div>`;
   }
