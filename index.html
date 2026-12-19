@@ -412,7 +412,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.1';
+const VERSION = 'ver.1.3.2';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -827,6 +827,26 @@ const PRESETS = [
  t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
    desc:'GTO Wizard の画面（6Max cEV・100bb・HJ・COはフォールドしてBTNが2.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BBの、3BET（13x）とコールの頻度です。塗っていないマスはフォールドです。',
    cells:{"AA":"r","AKs":"r","AQs":"r","AJs":{"r":66,"c":34},"ATs":"c","A9s":"c","A8s":"c","A7s":"c","A6s":"c","A5s":{"r":89,"c":11},"A4s":{"r":26,"c":74},"A3s":"c","A2s":"c","AKo":"r","KK":"r","KQs":"r","KJs":"c","KTs":{"r":22,"c":78},"K9s":"c","K8s":"c","K7s":"c","K6s":{"r":38,"c":62},"K5s":"c","K4s":"c","K3s":"c","K2s":"c","AQo":{"r":85,"c":15},"KQo":{"r":28,"c":72},"QQ":"r","QJs":{"r":39,"c":61},"QTs":{"r":18,"c":82},"Q9s":"c","Q8s":{"r":29,"c":71},"Q7s":"c","Q6s":"c","Q5s":"c","Q4s":"c","Q3s":"c","Q2s":"c","AJo":{"r":11,"c":89},"KJo":{"r":34,"c":66},"QJo":{"r":14,"c":86},"JJ":"r","JTs":{"r":78,"c":22},"J9s":{"r":85,"c":15},"J8s":"r","J7s":{"r":30,"c":70},"J6s":"c","J5s":"c","J4s":"c","J3s":"c","J2s":"c","ATo":{"r":6,"c":94},"KTo":{"r":21,"c":79},"QTo":{"r":15,"c":85},"JTo":{"r":20,"c":80},"TT":"r","T9s":"r","T8s":{"r":95,"c":5},"T7s":{"r":36,"c":64},"T6s":{"r":37,"c":63},"T5s":"c","T4s":"c","T3s":"c","T2s":"c","A9o":"c","K9o":{"r":22,"c":78},"Q9o":"c","J9o":{"r":4,"c":96},"T9o":{"r":6,"c":94},"99":{"r":48,"c":52},"98s":{"r":68,"c":32},"97s":{"r":25,"c":75},"96s":"c","95s":"c","94s":{"c":82},"93s":{"c":86},"A8o":{"r":11,"c":89},"K8o":{"r":5,"c":95},"Q8o":{"c":83},"J8o":"c","T8o":"c","98o":"c","88":{"r":19,"c":81},"87s":{"r":78,"c":22},"86s":"c","85s":"c","84s":"c","A7o":{"r":19,"c":81},"K7o":"c","97o":{"c":30},"87o":"c","77":{"r":10,"c":90},"76s":{"r":93,"c":7},"75s":"c","74s":"c","73s":"c","A6o":{"r":13,"c":87},"K6o":{"c":41},"76o":"c","66":{"r":4,"c":96},"65s":{"r":78,"c":22},"64s":"c","63s":"c","62s":{"c":51},"A5o":{"r":13,"c":87},"65o":"c","55":"c","54s":{"r":94,"c":6},"53s":"c","52s":"c","A4o":{"r":24,"c":76},"54o":{"c":77},"44":"c","43s":{"r":5,"c":95},"42s":"c","A3o":{"r":18,"c":82},"33":"c","32s":"c","A2o":{"c":66},"22":"c"}},
+  {pid:'gw-btn-co', g:'3BET・コール', name:'BTN vs COオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTG・HJはフォールドしてCOが2.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BTNの、3BET（8.5x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","AKs":"r","AQs":{"r":60,"c":40},"AJs":"c","ATs":{"r":6,"c":94},"A9s":{"r":43,"c":57},"A8s":{"r":27,"c":73},"A7s":{"r":33,"c":67},"A6s":{"r":58,"c":42},"A5s":{"r":56,"c":44},"A4s":{"r":35,"c":65},"A3s":{"r":60,"c":40},"A2s":{"r":48,"c":52},"AKo":{"r":88,"c":12},"KK":"r","KQs":{"r":15,"c":85},"KJs":{"r":46,"c":54},"KTs":{"r":25,"c":75},"K9s":{"r":32,"c":68},"K8s":{"r":43,"c":57},"K7s":{"r":60,"c":40},"K6s":{"r":9,"c":20},"K5s":{"r":50,"c":4},"AQo":{"r":33,"c":67},"KQo":{"r":44,"c":56},"QQ":{"r":90,"c":10},"QJs":{"r":53,"c":47},"QTs":{"r":7,"c":93},"Q9s":{"r":69,"c":31},"Q8s":{"r":51},"AJo":{"r":49,"c":51},"KJo":{"r":30,"c":48},"QJo":{"r":22,"c":25},"JJ":{"r":48,"c":52},"JTs":{"r":50,"c":50},"J9s":{"r":47,"c":53},"J8s":{"r":13},"ATo":{"r":58,"c":32},"JTo":{"c":8},"TT":{"r":32,"c":68},"T9s":{"r":43,"c":57},"T8s":{"r":46,"c":54},"99":{"r":30,"c":70},"98s":{"r":18,"c":82},"97s":{"r":30,"c":43},"88":{"r":25,"c":75},"87s":{"r":42,"c":58},"77":{"r":17,"c":83},"76s":{"r":49,"c":51},"66":{"r":28,"c":72},"65s":{"r":47,"c":53},"55":{"r":12,"c":88},"54s":{"r":37,"c":63},"44":"c","33":"c","22":{"c":55}}},
+  {pid:'gw-sb-co', g:'3BET・コール', name:'SB vs COオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTG・HJはフォールドしてCOが2.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。SBの、3BET（11.5x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","AKs":"r","AQs":{"r":96,"c":4},"AJs":{"r":90,"c":10},"ATs":{"r":22,"c":78},"A9s":{"r":22,"c":78},"A8s":{"r":22,"c":78},"A7s":{"r":38,"c":62},"A6s":{"r":32,"c":68},"A5s":{"r":88,"c":12},"A4s":{"r":57,"c":42},"A3s":{"r":25,"c":75},"A2s":{"c":43},"AKo":{"r":95,"c":5},"KK":"r","KQs":"r","KJs":{"r":96,"c":4},"KTs":{"r":54,"c":46},"K9s":{"r":39,"c":61},"K8s":{"c":45},"K7s":{"c":21},"AQo":{"r":70,"c":30},"KQo":{"r":40,"c":60},"QQ":"r","QJs":"r","QTs":{"r":36,"c":64},"Q9s":{"r":53,"c":47},"Q8s":{"c":4},"AJo":{"r":25,"c":75},"KJo":{"c":24},"QJo":{"c":17},"JJ":{"r":78,"c":19},"JTs":{"r":70,"c":30},"J9s":{"r":73,"c":27},"J8s":{"c":4},"TT":{"r":61,"c":39},"T9s":{"r":69,"c":31},"T8s":{"r":13,"c":30},"99":{"r":58,"c":42},"98s":{"r":18,"c":46},"88":{"r":33,"c":63},"87s":{"r":48,"c":30},"77":"c","76s":{"c":24},"66":{"r":25,"c":75},"65s":{"r":38,"c":29},"55":{"r":10,"c":86},"54s":{"r":24,"c":24},"44":"c","33":{"c":46},"22":{"c":42}}},
+  {pid:'gw-bb-co', g:'BBディフェンス', name:'BB vs COオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・UTG・HJはフォールドしてCOが2.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BBの、3BET（13x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","AKs":"r","AQs":"r","AJs":"c","ATs":"c","A9s":"c","A8s":{"r":12,"c":88},"A7s":{"r":12,"c":88},"A6s":{"r":14,"c":86},"A5s":{"r":60,"c":40},"A4s":{"r":5,"c":95},"A3s":"c","A2s":{"r":17,"c":83},"AKo":"r","KK":"r","KQs":{"r":64,"c":36},"KJs":{"r":39,"c":61},"KTs":{"r":5,"c":95},"K9s":{"r":43,"c":57},"K8s":"c","K7s":"c","K6s":{"r":28,"c":72},"K5s":"c","K4s":{"r":28,"c":72},"K3s":"c","K2s":"c","AQo":{"r":33,"c":67},"KQo":{"r":16,"c":84},"QQ":"r","QJs":"r","QTs":{"r":49,"c":51},"Q9s":{"r":12,"c":88},"Q8s":{"r":15,"c":85},"Q7s":"c","Q6s":{"r":10,"c":90},"Q5s":"c","Q4s":"c","Q3s":"c","Q2s":"c","AJo":{"r":10,"c":90},"KJo":{"r":23,"c":77},"QJo":{"r":9,"c":91},"JJ":"r","JTs":{"r":90,"c":10},"J9s":{"r":78,"c":22},"J8s":{"r":21,"c":79},"J7s":{"r":11,"c":89},"J6s":"c","J5s":"c","J4s":"c","J3s":"c","J2s":{"c":44},"ATo":{"r":25,"c":75},"KTo":{"r":16,"c":84},"QTo":"c","JTo":"c","TT":{"r":33,"c":67},"T9s":{"r":96,"c":4},"T8s":"c","T7s":{"r":24,"c":76},"T6s":"c","A9o":{"r":12,"c":88},"K9o":{"c":81},"Q9o":{"c":11},"J9o":{"c":44},"T9o":"c","99":{"r":13,"c":87},"98s":{"r":32,"c":68},"97s":"c","96s":"c","95s":"c","A8o":"c","98o":{"c":57},"88":{"r":9,"c":91},"87s":{"r":51,"c":49},"86s":{"r":9,"c":91},"85s":"c","84s":{"c":76},"A7o":{"c":53},"87o":{"c":55},"77":{"r":4,"c":96},"76s":{"r":48,"c":52},"75s":"c","74s":"c","76o":{"c":40},"66":"c","65s":{"r":67,"c":33},"64s":"c","63s":"c","A5o":{"r":27,"c":73},"65o":{"c":40},"55":"c","54s":{"r":56,"c":44},"53s":"c","52s":"c","A4o":{"r":12,"c":46},"54o":{"c":36},"44":"c","43s":{"r":29,"c":71},"42s":"c","33":"c","22":"c"}},
+  {pid:'gw-bb-sb', g:'BBディフェンス', name:'BB vs SBオープン GTO Wizard', rakes:['nr'],
+ t:[['r','3BET','R','#B03A2E'],['c','コール','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・全員フォールドしてSBが3.5xオープン）のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BBの、3BET（10.5x）とコールの頻度です。塗っていないマスはフォールドです。',
+   cells:{"AA":"r","AKs":"r","AQs":"r","AJs":{"r":63,"c":37},"ATs":"c","A9s":"c","A8s":"c","A7s":"c","A6s":"c","A5s":{"r":74,"c":26},"A4s":{"r":40,"c":60},"A3s":{"r":28,"c":72},"A2s":{"r":5,"c":95},"AKo":"r","KK":"r","KQs":{"r":81,"c":19},"KJs":{"r":49,"c":51},"KTs":{"r":17,"c":83},"K9s":"c","K8s":"c","K7s":"c","K6s":"c","K5s":"c","K4s":"c","K3s":"c","K2s":"c","AQo":{"r":54,"c":46},"KQo":{"r":14,"c":86},"QQ":"r","QJs":{"r":37,"c":63},"QTs":{"r":31,"c":69},"Q9s":"c","Q8s":"c","Q7s":"c","Q6s":"c","Q5s":"c","Q4s":"c","Q3s":"c","Q2s":"c","AJo":"c","KJo":{"r":6,"c":94},"QJo":"c","JJ":"r","JTs":{"r":65,"c":35},"J9s":"c","J8s":"c","J7s":"c","J6s":"c","J5s":{"r":4,"c":96},"J4s":"c","J3s":{"r":21,"c":79},"J2s":{"r":5,"c":95},"ATo":"c","KTo":{"r":11,"c":89},"QTo":"c","JTo":"c","TT":{"r":49,"c":51},"T9s":"r","T8s":{"r":32,"c":68},"T7s":"c","T6s":"c","T5s":{"r":21,"c":79},"T4s":{"r":33,"c":67},"T3s":{"r":11,"c":89},"T2s":"c","A9o":"c","K9o":{"r":9,"c":91},"Q9o":{"r":32,"c":68},"J9o":{"r":37,"c":63},"T9o":"c","99":{"r":5,"c":95},"98s":{"r":74,"c":26},"97s":{"r":5,"c":95},"96s":"c","95s":"c","94s":{"c":8},"93s":{"c":52},"92s":{"c":6},"A8o":"c","K8o":{"r":15,"c":85},"Q8o":{"r":32,"c":41},"J8o":{"r":45,"c":55},"T8o":{"r":18,"c":82},"98o":"c","88":{"r":5,"c":95},"87s":{"r":72,"c":28},"86s":"c","85s":"c","84s":"c","A7o":{"r":25,"c":75},"K7o":{"r":41,"c":32},"T7o":{"r":19},"97o":{"c":18},"87o":{"c":96},"77":"c","76s":{"r":91,"c":9},"75s":"c","74s":"c","73s":"c","A6o":{"r":42,"c":58},"K6o":{"r":33,"c":13},"76o":"c","66":{"r":16,"c":84},"65s":{"r":60,"c":40},"64s":"c","63s":"c","62s":{"c":26},"A5o":{"r":14,"c":86},"K5o":{"r":27},"65o":{"c":96},"55":"c","54s":{"r":69,"c":31},"53s":"c","52s":"c","A4o":{"r":15,"c":85},"54o":{"c":70},"44":"c","43s":{"r":5,"c":95},"42s":"c","A3o":{"r":21,"c":79},"33":"c","32s":"c","A2o":{"r":54,"c":27},"22":"c"}},
+  {pid:'gw-bb-sblimp', g:'BBディフェンス', name:'BB vs SBリンプ GTO Wizard', rakes:['nr'],
+ t:[['r','レイズ','R','#B03A2E'],['c','チェック','C','#2E8B57']],
+   desc:'GTO Wizard の画面（6Max cEV・100bb・全員フォールドしてSBがリンプ（コール））のスクリーンショットから、各手の頻度を画像で測って写したものです（誤差は1〜2%ほど）。BBの、レイズ（3.5x）とチェックの頻度です。フォールドはありません（チェックできるため）。',
+   cells:{"AA":"r","AKs":"r","AQs":"r","AJs":"r","ATs":"r","A9s":"r","A8s":"r","A7s":{"r":38,"c":62},"A6s":"c","A5s":"r","A4s":"r","A3s":{"r":63,"c":37},"A2s":{"r":30,"c":70},"AKo":"r","KK":"r","KQs":"r","KJs":"r","KTs":"r","K9s":"r","K8s":{"r":10,"c":90},"K7s":"c","K6s":{"r":26,"c":74},"K5s":"c","K4s":{"r":21,"c":79},"K3s":{"r":7,"c":93},"K2s":{"r":91,"c":9},"AQo":"r","KQo":{"r":70,"c":30},"QQ":"r","QJs":"r","QTs":"r","Q9s":{"r":58,"c":42},"Q8s":"c","Q7s":"c","Q6s":"c","Q5s":"c","Q4s":"c","Q3s":"c","Q2s":{"r":41,"c":59},"AJo":{"r":79,"c":21},"KJo":{"r":30,"c":70},"QJo":{"r":26,"c":74},"JJ":"r","JTs":"r","J9s":"r","J8s":"c","J7s":"c","J6s":"c","J5s":"c","J4s":"c","J3s":"c","J2s":"c","ATo":{"r":70,"c":30},"KTo":{"r":19,"c":81},"QTo":{"r":24,"c":76},"JTo":{"r":29,"c":71},"TT":"r","T9s":"r","T8s":{"r":95,"c":5},"T7s":"c","T6s":{"r":6,"c":94},"T5s":"c","T4s":{"r":15,"c":85},"T3s":{"r":21,"c":79},"T2s":{"r":27,"c":73},"A9o":{"r":83,"c":17},"K9o":{"r":19,"c":81},"Q9o":{"r":32,"c":68},"J9o":{"r":20,"c":80},"T9o":{"r":16,"c":84},"99":"r","98s":{"r":82,"c":18},"97s":"c","96s":"c","95s":{"r":8,"c":92},"94s":{"r":56,"c":44},"93s":{"r":48,"c":52},"92s":{"r":6,"c":94},"A8o":{"r":4,"c":96},"K8o":{"r":15,"c":85},"Q8o":{"r":36,"c":64},"J8o":{"r":59,"c":41},"T8o":{"r":30,"c":70},"98o":{"r":28,"c":72},"88":"r","87s":"r","86s":{"r":23,"c":77},"85s":{"r":86,"c":14},"84s":"r","83s":{"r":27,"c":73},"82s":{"r":73,"c":27},"A7o":"c","K7o":{"r":4,"c":96},"Q7o":{"r":21,"c":79},"J7o":{"r":52,"c":48},"T7o":{"r":53,"c":47},"97o":{"r":68,"c":32},"87o":{"r":27,"c":73},"77":{"r":96,"c":4},"76s":"r","75s":{"r":38,"c":62},"74s":{"r":57,"c":43},"73s":"r","72s":{"r":39,"c":61},"A6o":{"r":10,"c":90},"K6o":{"r":35,"c":65},"Q6o":{"r":51,"c":49},"J6o":{"r":46,"c":54},"T6o":{"r":54,"c":46},"96o":{"r":46,"c":54},"86o":{"r":45,"c":55},"76o":{"r":12,"c":88},"66":"r","65s":"r","64s":{"r":36,"c":64},"63s":"r","62s":{"r":7,"c":93},"A5o":{"r":43,"c":57},"K5o":{"r":30,"c":70},"Q5o":{"r":59,"c":41},"J5o":{"r":54,"c":46},"T5o":{"r":27,"c":73},"95o":{"r":25,"c":75},"85o":{"r":35,"c":65},"75o":{"r":22,"c":78},"65o":{"r":12,"c":88},"55":{"r":89,"c":11},"54s":"r","53s":{"r":6,"c":94},"52s":{"r":37,"c":63},"A4o":{"r":6,"c":94},"K4o":{"r":66,"c":34},"Q4o":{"r":53,"c":47},"J4o":{"r":22,"c":78},"T4o":{"r":23,"c":77},"94o":{"r":12,"c":88},"84o":"c","74o":{"r":26,"c":74},"64o":{"r":31,"c":69},"54o":{"r":26,"c":74},"44":{"r":69,"c":31},"43s":{"r":31,"c":69},"42s":{"r":10,"c":90},"A3o":{"r":21,"c":79},"K3o":{"r":84,"c":16},"Q3o":{"r":41,"c":59},"J3o":{"r":39,"c":61},"T3o":{"r":20,"c":80},"93o":{"r":5,"c":95},"83o":"c","73o":{"r":4,"c":96},"63o":{"r":5,"c":95},"53o":{"r":34,"c":66},"43o":{"r":37,"c":63},"33":{"r":51,"c":49},"32s":"c","A2o":{"r":46,"c":54},"K2o":{"r":10,"c":90},"Q2o":{"r":20,"c":80},"J2o":{"r":20,"c":80},"T2o":{"r":27,"c":73},"92o":{"r":15,"c":85},"82o":"c","72o":"c","62o":"c","52o":{"r":5,"c":95},"42o":{"r":22,"c":78},"32o":{"r":31,"c":69},"22":{"r":12,"c":88}}},
 ];
 const catsFrom = t => t.map(([id, n, s, c]) => ({id, n, s, c}));
 function makeFromPreset(p, rake){
@@ -1154,22 +1174,25 @@ async function commitCe(){
 const QKEY = 'pm_quiz';
 const POS6 = ['UTG','HJ','CO','BTN','SB','BB'];
 const SEAT_XY = [[50,88],[13.6,69],[13.6,31],[50,12],[86.4,31],[86.4,69]];   // 自分が手前（下）。ほかは自分から見て時計回り
-const QSC = [{k:'open', label:'オープン'}, {k:'rutg', label:'UTGオープンへの応答'}, {k:'rbtn', label:'BTNオープンへの応答'}];
+const QSC = [{k:'open', label:'オープン'}, {k:'rutg', label:'UTGオープンへの応答'}, {k:'rco', label:'COオープンへの応答'}, {k:'rbtn', label:'BTNオープンへの応答'}, {k:'rsb', label:'SBオープンへの応答'}, {k:'rlimp', label:'SBリンプへの応答'}];
 const QRESP = {
   rutg: {opener:'UTG', size:2.5, heroes:{BTN:['gw-btn-utg', 8.5], SB:['gw-sb-utg', 11.5], BB:['gw-bb-utg', 12.5]}},
-  rbtn: {opener:'BTN', size:2.5, heroes:{SB:['gw-sb-btn', 11.5], BB:['gw-bb-btn', 13]}}
+  rco: {opener:'CO', size:2.5, heroes:{BTN:['gw-btn-co', 8.5], SB:['gw-sb-co', 11.5], BB:['gw-bb-co', 13]}},
+  rbtn: {opener:'BTN', size:2.5, heroes:{SB:['gw-sb-btn', 11.5], BB:['gw-bb-btn', 13]}},
+  rsb: {opener:'SB', size:3.5, heroes:{BB:['gw-bb-sb', 10.5]}},
+  rlimp: {opener:'SB', limp:true, heroes:{BB:['gw-bb-sblimp', 3.5]}}
 };
-const Q_COL = {fold:'#4A78A8', call:'#2E8B57', raise:'#B03A2E'};
+const Q_COL = {fold:'#4A78A8', call:'#2E8B57', check:'#2E8B57', raise:'#B03A2E'};
 const SUIT_CH = ['s','h','d','c'];
 const qChart = (pid, rake) => RC.find(c => c.pid === pid + '-' + rake);
 function qLoad(){
-  const d = {cfg:{rake:'nr', sc:['open','rutg','rbtn'], n:20, mode:'random', rangeOn:false, range:[...HANDS]}, miss:{}};
+  const d = {cfg:{rake:'nr', sc:QSC.map(x => x.k), known:QSC.map(x => x.k), n:20, mode:'random', rangeOn:false, range:[...HANDS]}, miss:{}};
   try {
     const o = JSON.parse(localStorage.getItem(QKEY) || 'null');
     if (o && typeof o === 'object'){
       const c = o.cfg || {};
       if (c.rake in RAKE) d.cfg.rake = c.rake;
-      if (Array.isArray(c.sc)) d.cfg.sc = QSC.map(x => x.k).filter(k => c.sc.includes(k));
+      if (Array.isArray(c.sc)){ const kn = Array.isArray(c.known) ? c.known : ['open','rutg','rbtn']; d.cfg.sc = QSC.map(x => x.k).filter(k => c.sc.includes(k) || !kn.includes(k)); }
       if ([0,10,20,50].includes(c.n)) d.cfg.n = c.n;
       if (c.mode === 'weak') d.cfg.mode = 'weak';
       if (c.rangeOn === true) d.cfg.rangeOn = true;
@@ -1206,6 +1229,11 @@ function qOpts(sc, hero, rake, hand){
       const ids = ['u','h','c','b','s'].slice(0, POS6.indexOf(hero) + 1), r = sum(ids);
       o = [{key:'fold', short:'フォールド', label:'フォールド', p:100 - r, col:Q_COL.fold}, {key:'raise', short:'レイズ', label:'レイズ ' + (hero === 'SB' ? '3.5' : '2.5') + 'BB', p:r, col:Q_COL.raise}];
     }
+  } else if (QRESP[sc].limp){
+    const [pid, size] = QRESP[sc].heroes[hero];
+    chart = qChart(pid, rake); m = cellMix(chart, hand);
+    const r = sum(['r']), c = Math.min(100 - r, sum(['c']));
+    o = [{key:'check', short:'チェック', label:'チェック', p:100 - r, col:Q_COL.check}, {key:'raise', short:'レイズ', label:'レイズ ' + size + 'BB', p:r, col:Q_COL.raise}];
   } else {
     const [pid, size] = QRESP[sc].heroes[hero];
     chart = qChart(pid, rake); m = cellMix(chart, hand);
@@ -1219,7 +1247,7 @@ function qSeats(sc, hero){
   const hi = POS6.indexOf(hero), oi = sc === 'open' ? -1 : POS6.indexOf(QRESP[sc].opener);
   return POS6.map((p, i) => {
     if (i === hi) return {st:'hero', sub:'あなた'};
-    if (i === oi) return {st:'raise', sub:'レイズ ' + QRESP[sc].size + 'BB'};
+    if (i === oi) return {st:'raise', sub:QRESP[sc].limp ? 'リンプ 1BB' : 'レイズ ' + QRESP[sc].size + 'BB'};
     if (i < hi) return {st:'fold', sub:'フォールド'};
     return {st:'', sub:p === 'SB' ? '0.5BB' : p === 'BB' ? '1BB' : ''};
   });
@@ -1342,6 +1370,7 @@ function qTableHtml(q){
 const GRADE = {ok:['◎ 正解', '#6FCF97'], mid:['△ 許容（混合の一部です）', 'var(--gold)'], ng:['✕ 不正解', 'var(--danger)']};
 function qSituation(q){
   if (q.sc === 'open') return `あなたは <b>${q.hero}</b>。` + (q.hero === 'UTG' ? '最初の行動です。' : '前の人は全員フォールドです。');
+  if (QRESP[q.sc].limp) return `あなたは <b>${q.hero}</b>。<b>${QRESP[q.sc].opener}</b> がリンプ（コール）しました。`;
   return `あなたは <b>${q.hero}</b>。<b>${QRESP[q.sc].opener}</b> が ${QRESP[q.sc].size}BB にレイズしました。`;
 }
 function qFeedback(q, it){
@@ -1384,7 +1413,7 @@ function renderQuiz(){
       `<h2 class="lb">まちがえた手</h2>` +
       (misses.length ? misses.map(([x, i]) => {
         const best = x.opts.reduce((a, b) => b.p > a.p ? b : a), mix = x.opts.filter(o => o.p > 0).map(o => `${o.short} ${o.p}%`).join(' / ');
-        const where = x.sc === 'open' ? `${x.hero}でオープン` : `${x.hero}で、${QRESP[x.sc].opener}のレイズに`;
+        const where = x.sc === 'open' ? `${x.hero}でオープン` : `${x.hero}で、${QRESP[x.sc].opener}の${QRESP[x.sc].limp ? 'リンプ' : 'レイズ'}に`;
         return `<div class="qmiss"><div class="qm-c">${x.cards.map(c => cardEl(c)).join('')}</div><div class="qm-main"><b>${x.hand}</b>（${where}）<br>あなた: ${esc(x.opts[x.pick].short)} ／ 正解: ${esc(mix)}</div><button class="qm-b" data-a="q-chart" data-i="${i}">表で確認</button></div>`;
       }).join('') : '<p class="hint">まちがえた手はありません。</p>') +
       `<div class="qgo"><button class="btn ghost" data-a="q-setup">設定に戻る</button><button class="btn primary" data-a="q-again">もう一度</button></div>`;
