@@ -39,8 +39,11 @@ html[data-theme="charcoal"]{
 html[data-theme="light"]{
   --bg:#F4F1E8; --panel:#FFFFFF; --panel2:#ECE7D8; --gold:#B7791F; --text:#1F2A24; --muted:#66766D; --line:rgba(31,42,36,.16); --danger:#C0392B;
   --on-gold:#FFFFFF; --on-gold2:#FDF3DC; --on-danger:#FFFFFF; --ov:31,42,36; --gold-rgb:183,121,31; --body:#3A4A41; --felt:#CFE3D6; --felt2:#E4EDE7;
-  --bar:#1B3B2F; --bar-text:#F2EEDC; --bar-muted:#9FB5AB; --bar-danger:#E8756B; --rk-nl:#7A4E0B;  --ok:#1E8A4C; color-scheme:light;
+  --bar:var(--panel); --rk-nl:#7A4E0B;  --ok:#1E8A4C; color-scheme:light;
 }
+/* ライトは帯もライト色。iPhoneの時計（白い文字）が読めるよう、いちばん上のステータスバーの部分だけ濃い緑 */
+html[data-theme="light"] .hd{background:linear-gradient(#1B3B2F,#1B3B2F) 0 0/100% env(safe-area-inset-top) no-repeat,var(--bar)}
+html[data-theme="light"] .ib:active{background:rgba(var(--ov),.1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
@@ -339,7 +342,7 @@ textarea.body:focus{border-color:var(--gold)}
     </header>
     <div class="scroll">
       <button class="btn primary" data-a="q-open" style="width:100%;margin-bottom:10px">レンジテスト（ハンドを配って判定）</button>
-      <div class="chips" id="r-rake"></div>
+      <div class="chips fit" id="r-rake"></div>
       <div id="r-items"></div>
       <div class="menu-b" style="padding:6px 0 0">
         <button class="btn ghost" data-a="r-seed">初期の表を追加（足りないものだけ）</button>
@@ -443,7 +446,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.10';
+const VERSION = 'ver.1.3.11';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1057,7 +1060,7 @@ function saveRanges(){
 }
 let labelMode = 'pos';
 try { if (localStorage.getItem(RVKEY) === 'plain') labelMode = 'plain'; } catch(e) {}
-const RS = {rake:'all', cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
+const RS = {rake:'all', sum:false, cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
 const curChart = () => RC.find(c => c.id === RS.cur);
 const catOf = (c, k) => c.cats.find(x => x.id === k);
 // 区分ごとの手数（通り）。混合の手は、割合を掛けて数える
@@ -1070,6 +1073,9 @@ function stats(c){
   return {t, all};
 }
 
+// 「まとめ」の表 = 席ごとの表を1つにまとめたもの（全席をまとめたオープン表、BBディフェンスのまとめ表）
+const SUM_PIDS = ['rfi-gw', 'gw-bb-all'];
+const isSum = c => SUM_PIDS.includes(String(c.pid || '').replace(/-(nr|nl10)$/, ''));
 const G_ORDER = ['オープン（RFI）', 'BBディフェンス', '3BET・コール', 'オープンして3BETされた時'];
 // 表の並び: グループ → ノーレーキが先・GGR&Gが後（グループの中で、レーキごとにまとめる）→ まとめ → UTG → HJ → CO → BTN → SB の順
 const C_ORDER = ['rfi-gw', 'rfi-sb-gw',
@@ -1080,9 +1086,9 @@ const gRank = g => { const i = G_ORDER.indexOf(g); return i < 0 ? G_ORDER.length
 const cRank = c => { const i = C_ORDER.indexOf(String(c.pid || '').replace(/-(nr|nl10)$/, '')); return i < 0 ? C_ORDER.length : i; };
 const chartCmp = (a, b) => gRank(a.g) - gRank(b.g) || (a.rake === 'nl10') - (b.rake === 'nl10') || cRank(a) - cRank(b);
 function renderRanges(){
-  const list = RC.filter(c => RS.rake === 'all' || c.rake === RS.rake);
+  const list = RC.filter(c => (RS.rake === 'all' || c.rake === RS.rake) && (!RS.sum || isSum(c)));
   $('#r-count').textContent = `${list.length}表`;
-  $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('');
+  $('#r-rake').innerHTML = [['all','すべて'],['nr','ノーレーキ'],['nl10','GGR&amp;G']].map(([k, l]) => chip(RS.rake === k ? 'on' : '', 'r-rakef', k, l)).join('') + chip(RS.sum ? 'on' : 'tg', 'r-sumf', '', 'まとめだけ');
   const groups = new Map();
   list.forEach(c => { if (!groups.has(c.g)) groups.set(c.g, []); groups.get(c.g).push(c); });
   // グループの並び: オープン → BBディフェンス → 3BET・コール → オープンして3BETされた時 → 自分で作ったグループ（保存されている順）
@@ -1627,6 +1633,7 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'r-rakef': RS.rake = v; renderRanges(); break;
+    case 'r-sumf': RS.sum = !RS.sum; renderRanges(); break;
     case 'r-open': openChart(el.dataset.id, false); break;
     case 'r-back': show(chartBack); break;
     case 'r-new': openRcSheet('new'); break;
