@@ -77,6 +77,7 @@ svg{display:block}
 .chip.tg{background:var(--panel2)}
 .chip.tg b{font-weight:400;color:var(--muted);font-size:18px;line-height:1}
 .chips.fit{gap:4px}
+.chips.stk{position:-webkit-sticky;position:sticky;top:-12px;z-index:3;background:var(--bg);padding-top:12px;margin-top:-8px}
 .chips.fit .chip{padding:0 7px;font-size:13px;flex:1 0 auto;justify-content:center}
 .chips.sm .chip{min-height:36px;font-size:13px;padding:0 12px}
 
@@ -188,6 +189,9 @@ textarea.body:focus{border-color:var(--gold)}
 .cchip em{font-style:normal;color:var(--muted);font-size:12px}
 .cchip.on{border-color:var(--gold)}
 .cchip.edit{border-style:dashed;color:var(--gold)}
+.cchip.wkc{border-color:#FF6B5B;color:var(--text)}
+.cchip.wkc.on{background:rgba(255,107,91,.18)}
+.rg div.wk{outline:2px solid #FF6B5B;outline-offset:-2px;position:relative}
 .fq{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:13px;color:var(--muted)}
 .fq .cchip{padding:0 8px;color:var(--text)}
 .fq input{width:60px;min-height:44px;padding:0 6px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:16px;text-align:center;outline:none}
@@ -350,7 +354,7 @@ textarea.body:focus{border-color:var(--gold)}
     <div class="scroll">
       <button class="btn primary" data-a="q-open" style="width:100%;margin-bottom:10px">レンジテスト（ハンドを配って判定）</button>
       <button class="btn ghost" data-a="b-open" style="width:100%;margin-bottom:10px">レンジを作る練習（白紙から塗って答え合わせ）</button>
-      <div class="chips fit" id="r-rake"></div>
+      <div class="chips fit stk" id="r-rake"></div>
       <div id="r-items"></div>
       <div class="menu-b" style="padding:6px 0 0">
         <button class="btn ghost" data-a="r-seed">初期の表を追加（足りないものだけ）</button>
@@ -462,7 +466,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.18';
+const VERSION = 'ver.1.3.20';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1165,7 +1169,7 @@ function saveRanges(){
 }
 let labelMode = 'pos';
 try { if (localStorage.getItem(RVKEY) === 'plain') labelMode = 'plain'; } catch(e) {}
-const RS = {build:null, rake:'all', sum:false, cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
+const RS = {build:null, weak:false, wk:{}, rake:'all', sum:false, cur:null, edit:false, brush:null, freq:100, hl:null, sel:null, undo:[]};
 const curChart = () => RS.build ? (RS.build.phase === 'result' && RS.build.view === 'ans' ? RS.build.ans : RS.build.draft) : RC.find(c => c.id === RS.cur);
 const catOf = (c, k) => c.cats.find(x => x.id === k);
 // 区分ごとの手数（通り）。混合の手は、割合を掛けて数える
@@ -1225,9 +1229,12 @@ function setCellEl(el, c, h){
     lab = ks.length === 1 ? ks[0].s : ks.map(x => x.s.slice(0, 1)).join('');
   }
   el.style.background = bg; el.style.color = col; el.style.textShadow = sh;
-  el.style.opacity = RS.hl && !(RS.hl in m) ? '.22' : '';
+  const wkOn = RS.weak && !RS.edit && !RS.build, wk = wkOn ? RS.wk[h] : null;
+  el.style.opacity = wkOn ? (wk ? '' : '.22') : RS.hl && !(RS.hl in m) ? '.22' : '';
+  el.classList.toggle('wk', !!wk);
   el.classList.toggle('sel', RS.sel === h);
-  el.innerHTML = `${h}${lab && labelMode === 'pos' ? `<span>${esc(lab)}</span>` : ''}`;
+  if (wk) lab = '×' + wk.reduce((t, x) => t + x.n, 0);
+  el.innerHTML = `${h}${lab && (wk || labelMode === 'pos') ? `<span>${esc(lab)}</span>` : ''}`;
 }
 function renderGrid(c){
   const g = $('#c-grid');
@@ -1247,7 +1254,7 @@ function renderChartMeta(c){
     ? [...c.cats.map(x => `<button class="cchip${RS.brush === x.id ? ' on' : ''}" data-a="r-brush" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)}</button>`),
         `<button class="cchip${!RS.brush ? ' on' : ''}" data-a="r-brush" data-k="">消す</button>`,
         ...(RS.build ? [] : [`<button class="cchip edit" data-a="ce-open">区分を編集</button>`])].join('')
-    : c.cats.map(x => `<button class="cchip${RS.hl === x.id ? ' on' : ''}" data-a="r-hl" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)} <em>${pct(s.t[x.id] || 0)}</em></button>`).join('');
+    : c.cats.map(x => `<button class="cchip${RS.hl === x.id ? ' on' : ''}" data-a="r-hl" data-k="${esc(x.id)}"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)} <em>${pct(s.t[x.id] || 0)}</em></button>`).join('') + (!RS.build && Object.keys(RS.wk).length ? `<button class="cchip wkc${RS.weak ? ' on' : ''}" data-a="r-weak">⚠ 苦手 <em>${Object.keys(RS.wk).length}手</em></button>` : '');
   let run = 0;
   const parts = c.cats.map(x => { run += s.t[x.id] || 0; return `${esc(x.n)} ${pct(run)}`; });
   $('#c-sum').innerHTML = c.cats.length > 1 ? `累計（区分の順）：${parts.join(' → ')}` : `合計：${pct(s.all)}`;
@@ -1264,7 +1271,7 @@ function infoLine(c){
   const m = cellMix(c, RS.sel); let sum = 0;
   const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
   if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
-  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}`;
+  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}` + (RS.wk[RS.sel] ? `<br><span style="color:#FF6B5B">⚠ 苦手：${esc(weakText(RS.sel))}</span>` : '');
 }
 function renderChart(){
   if (RS.build){ renderBuild(); return; }
@@ -1272,6 +1279,7 @@ function renderChart(){
   document.querySelector('#s-chart [data-a="r-menu"]').hidden = false;
   const c = curChart();
   if (!c){ show('ranges'); return; }
+  RS.wk = weakMapFor(c); if (!Object.keys(RS.wk).length) RS.weak = false;
   $('#c-title').textContent = c.name;
   $('#c-sub').textContent = `${RAKE[c.rake]} · ${c.g}`;
   $('#c-mode').innerHTML = [['view','見る'],['edit','塗る']].map(([k, l]) => `<button class="${(RS.edit ? 'edit' : 'view') === k ? 'on' : ''}" data-a="r-mode" data-v="${k}">${l}</button>`).join('');
@@ -1288,6 +1296,27 @@ function renderFreq(){
   const inp = $('#c-fq-in');
   if (document.activeElement !== inp) inp.value = RS.freq;
 }
+
+/* 苦手（レンジテストで間違えた手）を、表の上で見る */
+// その状況・席で使う表のid（レンジテストの問題と同じ対応）
+function qChartPid(sc, hero, rake){
+  if (QB3[sc]) return QB3[sc].vs[hero] ? QB3[sc].vs[hero][0] : null;
+  if (sc === 'open') return hero === 'SB' && qChart('rfi-sb-gw', rake) ? 'rfi-sb-gw' : 'rfi-gw';
+  return QRESP[sc] && QRESP[sc].heroes[hero] ? QRESP[sc].heroes[hero][0] : null;
+}
+const qScLabel = sc => (QSC.find(x => x.k === sc) || {label: sc}).label;
+// {手: [{sc, hero, n}]}
+function weakMapFor(c){
+  const out = {};
+  if (!c || !c.pid) return out;
+  Object.keys(QZ.miss).forEach(k => {
+    const [r, sc, hero, hand] = k.split('|');
+    if (r !== c.rake || qChartPid(sc, hero, r) + '-' + r !== c.pid) return;
+    (out[hand] = out[hand] || []).push({sc, hero, n: QZ.miss[k]});
+  });
+  return out;
+}
+const weakText = (h) => (RS.wk[h] || []).map(x => QB3[x.sc] ? `${qScLabel(x.sc)}（${x.hero}の3BET）${x.n}回` : x.sc === 'open' ? `${x.hero}のオープン ${x.n}回` : `${qScLabel(x.sc)}（${x.hero}）${x.n}回`).join('、');
 
 /* なぞって塗る */
 let paint = null;
@@ -1377,7 +1406,7 @@ function openChart(id, edit, back){
   if (!c) return;
   RS.build = null;
   chartBack = back || 'ranges';
-  RS.cur = id; RS.edit = !!edit; RS.hl = null; RS.sel = null; RS.undo = []; RS.brush = c.cats[0].id;
+  RS.cur = id; RS.edit = !!edit; RS.weak = false; RS.hl = null; RS.sel = null; RS.undo = []; RS.brush = c.cats[0].id;
   show('chart');
   $('#c-scroll').scrollTop = 0;
 }
@@ -1890,12 +1919,13 @@ document.addEventListener('click', async e => {
       renderRanges(); toast(`初期の表を${next.length - before}件追加しました`);
       break;
     }
-    case 'r-mode': RS.edit = v === 'edit'; RS.sel = null; RS.hl = null; renderChart(); break;
+    case 'r-mode': RS.edit = v === 'edit'; RS.sel = null; RS.hl = null; if (RS.edit) RS.weak = false; renderChart(); break;
+    case 'r-weak': { const c = curChart(); RS.weak = !RS.weak; RS.hl = null; renderChartMeta(c); paintAll(c); break; }
     case 'r-label': labelMode = v; try { localStorage.setItem(RVKEY, v); } catch(err) {} renderChart(); break;
     case 'r-brush': RS.brush = el.dataset.k || null; renderChartMeta(curChart()); break;
     case 'r-freq': RS.freq = +v; $('#c-fq-in').value = RS.freq; renderFreq(); break;
     case 'r-hl': {
-      const c = curChart(); RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
+      const c = curChart(); RS.weak = false; RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
       renderChartMeta(c); paintAll(c);
       break;
     }
