@@ -466,7 +466,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.20';
+const VERSION = 'ver.1.3.21';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1273,6 +1273,14 @@ function infoLine(c){
   if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
   el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}` + (RS.wk[RS.sel] ? `<br><span style="color:#FF6B5B">⚠ 苦手：${esc(weakText(RS.sel))}</span>` : '');
 }
+// 苦手を出している間だけ、「この表の苦手を練習する」ボタンを出す
+function weakBar(c){
+  const el = $('#c-bd'), n = Object.values(RS.wk).reduce((t, l) => t + l.length, 0);
+  if (!RS.weak || RS.build || RS.edit || !n){ el.hidden = true; return; }
+  $('#c-grid').after(el);
+  el.hidden = false;
+  el.innerHTML = `<button class="btn primary" data-a="r-weakq" style="width:100%;margin-top:10px">この表の苦手を練習する（${Math.min(30, n)}問）</button>`;
+}
 function renderChart(){
   if (RS.build){ renderBuild(); return; }
   $('#c-mode').hidden = false; $('#c-mode').className = 'seg c2'; $('#c-label').hidden = false; $('#c-bd').hidden = true;
@@ -1288,6 +1296,7 @@ function renderChart(){
   renderChartMeta(c);
   renderFreq();
   renderGrid(c);
+  weakBar(c);
 }
 // 頻度の選択（塗るモードのときだけ表示）。数字の入力欄は打っている最中に作り直さない
 function renderFreq(){
@@ -1609,7 +1618,7 @@ function qLoad(){
   } catch(e) {}
   return d;
 }
-const QZ = Object.assign(qLoad(), {phase:'setup', q:null, picked:null, log:[], lastKey:'', rOpen:false, rsm:'in'});
+const QZ = Object.assign(qLoad(), {run:null, phase:'setup', q:null, picked:null, log:[], lastKey:'', rOpen:false, rsm:'in'});
 function qSave(){ try { localStorage.setItem(QKEY, JSON.stringify({cfg:QZ.cfg, miss:QZ.miss})); } catch(e) {} }
 
 // 状況ごとに、いまその表がある自分の席の一覧
@@ -1679,7 +1688,15 @@ function qCardsOf(h){
   return h[2] === 's' ? [h[0] + ss[0], h[1] + ss[0]] : [h[0] + ss[0], h[1] + ss[1]];
 }
 const pick1 = a => a[Math.floor(Math.random() * a.length)];
+const qN = () => QZ.run ? QZ.run.keys.length : QZ.cfg.n;   // 苦手だけの練習は、苦手の問題の数で終わる
 function qMake(){
+  if (QZ.run){
+    if (QZ.run.i >= QZ.run.keys.length) return null;
+    const key = QZ.run.keys[QZ.run.i++], [rk, sc, hero, hand] = key.split('|');
+    const {opts, chartId} = qOpts(sc, hero, rk, hand);
+    QZ.lastKey = key;
+    return {sc, hero, me:qMe(sc, hero), hand, cards:qCardsOf(hand), key, opts, chartId, seats:qSeats(sc, hero)};
+  }
   const cfg = QZ.cfg, rake = cfg.rake, pool = qPool();
   const okH = k => qHeroes(k, rake).filter(h => qPoolFor(k, h, rake, pool).length);   // 出せる手がある席だけ
   const avail = cfg.sc.filter(k => okH(k).length);
@@ -1753,6 +1770,11 @@ document.addEventListener('pointercancel', qPaintEnd);
 
 function qStart(){
   const cfg = QZ.cfg;
+  if (QZ.run){   // 苦手だけの練習を、もう一度
+    QZ.run.keys.sort(() => Math.random() - .5); QZ.run.i = 0;
+    QZ.log = []; QZ.lastKey = ''; QZ.picked = null; QZ.q = qMake(); QZ.phase = 'play';
+    show('quiz'); return;
+  }
   if (!cfg.sc.length){ toast('出す状況を選んでください'); return; }
   if (!cfg.sc.some(k => qHeroes(k, cfg.rake).length)){ toast('この条件の表がありません'); return; }
   if (!qPool().length){ toast('出す手の範囲が空です。マスを塗ってください'); return; }
@@ -1771,14 +1793,25 @@ function qAnswer(i){
   else if (QZ.miss[q.key]){ if (--QZ.miss[q.key] <= 0) delete QZ.miss[q.key]; }
   qSave(); renderQuiz();
 }
+// レンジ表の「苦手」から、その表の苦手の手だけを出題する（多く間違えた手を優先、最大30問）
+function qStartWeak(c){
+  const items = [];
+  Object.keys(RS.wk).forEach(hand => RS.wk[hand].forEach(x => items.push({key:[c.rake, x.sc, x.hero, hand].join('|'), n:x.n, r:Math.random()})));
+  if (!items.length){ toast('この表の苦手の記録がありません'); return; }
+  items.sort((a, b) => b.n - a.n || a.r - b.r);
+  const keys = items.slice(0, 30).map(x => x.key).sort(() => Math.random() - .5);
+  QZ.run = {keys, i:0}; QZ.cfg.rake = c.rake;
+  QZ.log = []; QZ.lastKey = ''; QZ.picked = null; QZ.q = qMake(); QZ.phase = 'play';
+  show('quiz');
+}
 function qNext(){
-  if (QZ.cfg.n > 0 && QZ.log.length >= QZ.cfg.n){ QZ.phase = 'result'; renderQuiz(); return; }
+  if (qN() > 0 && QZ.log.length >= qN()){ QZ.phase = 'result'; renderQuiz(); return; }
   QZ.q = qMake(); QZ.picked = null;
   if (!QZ.q) QZ.phase = 'result';
   renderQuiz();
 }
 async function qQuit(){
-  if (!QZ.log.length){ QZ.phase = 'setup'; renderQuiz(); return; }
+  if (!QZ.log.length){ QZ.phase = 'setup'; QZ.run = null; renderQuiz(); return; }
   if (await ask({msg:'ここまでの結果を見ますか？', ok:'結果を見る'})){ QZ.phase = 'result'; renderQuiz(); }
 }
 function qTableHtml(q){
@@ -1809,8 +1842,8 @@ function qFeedback(q, it){
 function renderQuiz(){
   const cfg = QZ.cfg, ph = QZ.phase, okN = QZ.log.filter(x => x.grade !== 'ng').length;
   $('#q-quit').hidden = ph !== 'play';
-  $('#q-title').textContent = ph === 'setup' ? 'レンジテスト' : ph === 'result' ? '結果' : (cfg.n ? `${QZ.log.length + (QZ.picked === null ? 1 : 0)} / ${cfg.n}` : `${QZ.log.length + (QZ.picked === null ? 1 : 0)}問目`);
-  $('#q-sub').textContent = ph === 'play' ? `${RAKE[cfg.rake]} ・ 正解 ${okN} / ${QZ.log.length}` : '';
+  $('#q-title').textContent = ph === 'setup' ? 'レンジテスト' : ph === 'result' ? '結果' : (qN() ? `${QZ.log.length + (QZ.picked === null ? 1 : 0)} / ${qN()}` : `${QZ.log.length + (QZ.picked === null ? 1 : 0)}問目`);
+  $('#q-sub').textContent = ph === 'play' ? `${QZ.run ? '苦手だけ ・ ' : ''}${RAKE[cfg.rake]} ・ 正解 ${okN} / ${QZ.log.length}` : '';
   let h = '';
   if (ph === 'setup'){
     const missN = Object.keys(QZ.miss).length;
@@ -1823,7 +1856,7 @@ function renderQuiz(){
       `<p class="hint" style="margin-top:12px">表の内容（塗り替えたものも）で判定します。その手の頻度が、50%以上なら ◎ 正解、10〜49%なら △ 許容（正解に数えます）、10%未満なら ✕ 不正解です。手は、どの手も同じ確率で出ます（1つのマスが1つの確率）。「出す手の範囲」を塗ると、その中の手だけが出ます（全部の状況で共通）。「○○でオープン→3BETされた」の状況は、その席がオープンする手（表で色が付いている手）だけが出て、選択肢は フォールド／コール／4BET（オールイン込み）です。「苦手重視」は、まちがえた手を多めに出します。結果と設定は、この端末に残ります。</p>` +
       `<button class="btn primary" data-a="q-start" style="width:100%">スタート</button>`;
   } else if (ph === 'play' && QZ.q){
-    const q = QZ.q, it = QZ.picked === null ? null : QZ.log[QZ.log.length - 1], last = cfg.n > 0 && QZ.log.length >= cfg.n;
+    const q = QZ.q, it = QZ.picked === null ? null : QZ.log[QZ.log.length - 1], last = qN() > 0 && QZ.log.length >= qN();
     h = `<p class="qinfo">${qSituation(q)}</p><div class="qstage">${qTableHtml(q)}</div>` +
       `<div class="qopts">${q.opts.map((o, i) => `<button class="qopt${it ? ' done' : ''}${it && it.pick === i ? ' pick' : ''}" data-a="q-ans" data-i="${i}">${esc(o.label)}${it ? `<small>${o.p}%</small>` : ''}</button>`).join('')}</div>` +
       (it ? qFeedback(q, it) + `<button class="btn primary" data-a="q-next" style="width:100%">${last ? '結果を見る' : '次へ'}</button>` : '');
@@ -1856,7 +1889,7 @@ document.addEventListener('click', async e => {
   const a = el.dataset.a, v = el.dataset.v;
   switch (a){
     case 'go-ranges': show('ranges'); break;
-    case 'q-open': if (QZ.phase !== 'play') QZ.phase = 'setup'; show('quiz'); break;
+    case 'q-open': if (QZ.phase !== 'play') { QZ.phase = 'setup'; QZ.run = null; } show('quiz'); break;
     case 'q-back': if (QZ.phase === 'play') qQuit(); else show('ranges'); break;
     case 'q-quit': qQuit(); break;
     case 'q-rake': QZ.cfg.rake = v; qSave(); renderQuiz(); break;
@@ -1885,7 +1918,7 @@ document.addEventListener('click', async e => {
     case 'q-ans': qAnswer(+el.dataset.i); break;
     case 'q-next': qNext(); break;
     case 'q-again': qStart(); break;
-    case 'q-setup': QZ.phase = 'setup'; renderQuiz(); break;
+    case 'q-setup': QZ.phase = 'setup'; QZ.run = null; renderQuiz(); break;
     case 'q-chart': {
       const it = QZ.log[+el.dataset.i];
       if (!it || !RC.some(x => x.id === it.chartId)){ toast('この表は見つかりません'); break; }
@@ -1920,13 +1953,14 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'r-mode': RS.edit = v === 'edit'; RS.sel = null; RS.hl = null; if (RS.edit) RS.weak = false; renderChart(); break;
-    case 'r-weak': { const c = curChart(); RS.weak = !RS.weak; RS.hl = null; renderChartMeta(c); paintAll(c); break; }
+    case 'r-weak': { const c = curChart(); RS.weak = !RS.weak; RS.hl = null; renderChartMeta(c); paintAll(c); weakBar(c); break; }
+    case 'r-weakq': qStartWeak(curChart()); break;
     case 'r-label': labelMode = v; try { localStorage.setItem(RVKEY, v); } catch(err) {} renderChart(); break;
     case 'r-brush': RS.brush = el.dataset.k || null; renderChartMeta(curChart()); break;
     case 'r-freq': RS.freq = +v; $('#c-fq-in').value = RS.freq; renderFreq(); break;
     case 'r-hl': {
       const c = curChart(); RS.weak = false; RS.hl = RS.hl === el.dataset.k ? null : el.dataset.k;
-      renderChartMeta(c); paintAll(c);
+      renderChartMeta(c); paintAll(c); weakBar(c);
       break;
     }
     case 'r-cell': {
