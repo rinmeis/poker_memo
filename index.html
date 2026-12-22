@@ -218,7 +218,6 @@ textarea.body:focus{border-color:var(--gold)}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sh-h{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 18px;border-bottom:1px solid var(--line);flex:none}
 .sh-h h3{margin:0;flex:1;font-size:16px}
-.sh-h .pv{height:36px;display:flex;align-items:center}
 .sh-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px}
 .sgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}
 .ck{min-height:46px;border-radius:8px;background:var(--face);color:#1b1b1b;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:1px;border:2px solid transparent}
@@ -431,7 +430,7 @@ textarea.body:focus{border-color:var(--gold)}
       <button class="btn primary" data-a="export">データを書き出す（JSON）</button>
       <button class="btn ghost" data-a="import">データを読み込む（JSON）</button>
       <p id="menu-ver" style="text-align:center"></p>
-      <p>メモとレンジ表は、この端末のブラウザ内にだけ保存されます。端末やブラウザのデータを消すと一緒に消えるので、ときどき書き出して保管してください。読み込みは今あるデータに追加・更新する形で、消えることはありません。</p>
+      <p>メモ・レンジ表・レンジテストの苦手の記録・練習の成績・テーマ色などの設定は、この端末のブラウザ内にだけ保存されます。端末やブラウザのデータを消すと一緒に消えるので、ときどき書き出して保管してください。読み込みは今あるメモ・レンジ表・記録に追加・更新する形で、消えることはありません（テーマ色などの設定だけは、書き出した時のものに変わります）。</p>
     </div>
   </div>
 </div>
@@ -485,7 +484,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.26';
+const VERSION = 'ver.1.3.27';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -821,7 +820,8 @@ function openMenu(){
   $('#menu-bg').hidden = false;
 }
 async function exportJson(){
-  const data = JSON.stringify({app:'poker_memo', version:3, exportedAt:isoNow(), notes, ranges:RC}, null, 2);
+  const data = JSON.stringify({app:'poker_memo', version:4, exportedAt:isoNow(), notes, ranges:RC,
+    extras:{theme:curTheme(), rangeView:labelMode, quiz:{cfg:QZ.cfg, miss:QZ.miss}, build:BSTAT}}, null, 2);
   const d = new Date(), p = n => String(n).padStart(2,'0');
   const name = `poker_memo_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
   const file = new File([data], name, {type:'application/json'});
@@ -841,7 +841,23 @@ async function importJson(file){
   const inc = arr ? arr.map(sanitize).filter(Boolean) : [];
   const rarr = data && !Array.isArray(data) && Array.isArray(data.ranges) ? data.ranges : [];
   const rinc = rarr.map(sanitizeChart).filter(Boolean);
-  if (!inc.length && !rinc.length){ toast('読み込めるメモ・レンジ表が見つかりませんでした'); return; }
+  // 苦手の記録・練習の成績・テーマ色などの設定（バージョン4以降の書き出しに入っている）
+  const ex = data && !Array.isArray(data) && data.extras && typeof data.extras === 'object' ? data.extras : null;
+  let xp = null;
+  if (ex){
+    const th = THEMES.some(x => x.k === ex.theme) ? ex.theme : null;
+    const rv = ex.rangeView === 'plain' || ex.rangeView === 'pos' ? ex.rangeView : null;
+    const qz = ex.quiz && typeof ex.quiz === 'object' ? qSanitize(ex.quiz) : null, hasCfg = !!(qz && ex.quiz.cfg && typeof ex.quiz.cfg === 'object');
+    const bs = bSanitize(ex.build);
+    const miss = Object.assign({}, QZ.miss), build = Object.assign({}, BSTAT);
+    let missN = 0, buildN = 0;
+    if (qz) Object.keys(qz.miss).forEach(k => { if (!(k in miss) || qz.miss[k] > miss[k]){ miss[k] = qz.miss[k]; missN++; } });   // 回数の多い方を残す
+    Object.keys(bs).forEach(k => { if (!(k in build) || bs[k].n > build[k].n){ build[k] = bs[k]; buildN++; } });   // 回数の多い方を残す
+    const setN = (th && th !== curTheme()) || (rv && rv !== labelMode) || (hasCfg && JSON.stringify(qz.cfg) !== JSON.stringify(QZ.cfg)) ? 1 : 0;
+    xp = {th, rv, qz: hasCfg ? qz : null, miss, build, missN, buildN, setN};
+  }
+  const xChanged = xp && (xp.missN || xp.buildN || xp.setN);
+  if (!inc.length && !rinc.length && !xp){ toast('読み込めるメモ・レンジ表が見つかりませんでした'); return; }
   const merge = (cur, list) => {
     const map = new Map(cur.map(n => [n.id, n]));
     let add = 0, upd = 0;
@@ -853,13 +869,25 @@ async function importJson(file){
     return {all:[...map.values()], add, upd};
   };
   const m = merge(notes, inc), r = merge(RC, rinc);
-  if (!m.add && !m.upd && !r.add && !r.upd){ toast('新しいデータはありませんでした'); return; }
+  if (!m.add && !m.upd && !r.add && !r.upd && !xChanged){ toast('新しいデータはありませんでした'); return; }
   const lines = [];
-  if (inc.length) lines.push(`メモ：新規${m.add}件・更新${m.upd}件`);
-  if (rinc.length) lines.push(`レンジ表：新規${r.add}件・更新${r.upd}件`);
+  if (m.add || m.upd) lines.push(`メモ：新規${m.add}件・更新${m.upd}件`);
+  if (r.add || r.upd) lines.push(`レンジ表：新規${r.add}件・更新${r.upd}件`);
+  if (xp && xp.missN) lines.push(`苦手の記録：${xp.missN}手`);
+  if (xp && xp.buildN) lines.push(`練習の成績：${xp.buildN}件`);
+  if (xp && xp.setN) lines.push('テーマ色・表示・レンジテストの設定（書き出した時のものに変わります）');
   if (!(await ask({msg:`${lines.join('\n')}\nを取り込みます。今あるデータは消えません。`, ok:'取り込む'}))) return;
   const prev = notes, prevR = RC; notes = m.all; RC = r.all;
   try { persist(); saveRangesRaw(); } catch(e) { notes = prev; RC = prevR; toast('保存できませんでした'); return; }
+  if (xp){
+    try {
+      if (xp.th){ localStorage.setItem(THEME_KEY, xp.th); applyTheme(xp.th); renderTheme(); }
+      if (xp.rv){ labelMode = xp.rv; localStorage.setItem(RVKEY, xp.rv); }
+      if (xp.qz) QZ.cfg = xp.qz.cfg;
+      QZ.miss = xp.miss; qSave();
+      BSTAT = xp.build; localStorage.setItem(BKEY, JSON.stringify(BSTAT));
+    } catch(e) { toast('メモ・レンジ表は取り込みましたが、設定などは保存できませんでした'); }
+  }
   $('#menu-bg').hidden = true; refresh();
   toast(`取り込みました（${lines.join('、')}）`);
 }
@@ -1236,7 +1264,8 @@ function renderRanges(){
 }
 
 // マスの塗り: 1区分100%なら単色。混合は、区分の順に左から割合ぶんの幅で塗り分け、残り（フォールド）は塗らない
-function setCellEl(el, c, h){
+// マスの色（単色、または混合のグラデーション）と、中に書く略号。表の画面と、答えのポップアップで共通
+function cellLook(c, h){
   const m = cellMix(c, h), ks = c.cats.filter(x => x.id in m);
   let bg = '', col = '', sh = '', lab = '';
   if (ks.length === 1 && m[ks[0].id] >= 100){ bg = ks[0].c; col = textOn(bg); lab = ks[0].s; }
@@ -1247,6 +1276,18 @@ function setCellEl(el, c, h){
     bg = `linear-gradient(90deg,${st.join(',')})`; col = '#fff'; sh = '0 0 3px rgba(0,0,0,.9)';
     lab = ks.length === 1 ? ks[0].s : ks.map(x => x.s.slice(0, 1)).join('');
   }
+  return {bg, col, sh, lab};
+}
+// その手の内訳（「3BET 60% / コール 40%」の形のHTML）。表の画面と、答えのポップアップで共通
+function mixHtml(c, h){
+  const m = cellMix(c, h); let sum = 0;
+  const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
+  if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
+  return parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）';
+}
+function setCellEl(el, c, h){
+  const look = cellLook(c, h), bg = look.bg, col = look.col, sh = look.sh;
+  let lab = look.lab;
   el.style.background = bg; el.style.color = col; el.style.textShadow = sh;
   const wkOn = RS.weak && !RS.edit && !RS.build, wk = wkOn ? RS.wk[h] : null;
   el.style.opacity = wkOn ? (wk ? '' : '.22') : RS.hl && !(RS.hl in m) ? '.22' : '';
@@ -1287,10 +1328,7 @@ function infoLine(c){
   if (RS.edit){ el.textContent = '区分と頻度を選んで、マスをタップかなぞって塗ります。同じ区分・同じ頻度のマスをもう一度触ると、その区分だけ消えます（「消す」はマス全体）。合計が100%を超える時は、ほかの区分から減ります。'; el.style.color = 'var(--muted)'; return; }
   el.style.color = '';
   if (!RS.sel){ el.textContent = 'マスをタップすると、その手の内訳が出ます。上の区分をタップすると、その色を含むマスだけが目立ちます。'; el.style.color = 'var(--muted)'; return; }
-  const m = cellMix(c, RS.sel); let sum = 0;
-  const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
-  if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
-  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}` + (RS.wk[RS.sel] ? `<br><span style="color:#FF6B5B">⚠ 苦手：${esc(weakText(RS.sel))}</span>` : '');
+  el.innerHTML = `<b>${esc(RS.sel)}</b>（${combosOf(RS.sel)}通り）… ${mixHtml(c, RS.sel)}` + (RS.wk[RS.sel] ? `<br><span style="color:#FF6B5B">⚠ 苦手：${esc(weakText(RS.sel))}</span>` : '');
 }
 // 苦手を出している間だけ、「この表の苦手を練習する」ボタンを出す
 function weakBar(c){
@@ -1483,8 +1521,21 @@ async function commitCe(){
 
 /* ---------- レンジを作る練習（白紙から塗って答え合わせ） ---------- */
 const BKEY = 'pm_build2';   // 採点のルールを変えたので、前の記録（pm_build）とは別に持つ
+try { localStorage.removeItem('pm_build'); } catch(e) {}   // ver.1.3.15より前の古い記録は、いまは使わないので片づける
+// 練習の成績 {表のキー:{last, best, n}} の検査（読み込み・取り込みの両方で使う）
+function bSanitize(o){
+  const d = {};
+  if (!o || typeof o !== 'object') return d;
+  Object.keys(o).slice(0, 400).forEach(k => {
+    const v = o[k];
+    if (!v || typeof v !== 'object' || k.length > 80) return;
+    const last = Number(v.last), best = Number(v.best), n = Math.floor(Number(v.n));
+    if (last >= 0 && last <= 100 && best >= 0 && best <= 100 && n >= 1 && n <= 9999) d[k] = {last, best, n};
+  });
+  return d;
+}
 let BSTAT = {};
-try { BSTAT = JSON.parse(localStorage.getItem(BKEY) || '{}') || {}; } catch(e) { BSTAT = {}; }
+try { BSTAT = bSanitize(JSON.parse(localStorage.getItem(BKEY) || '{}')); } catch(e) { BSTAT = {}; }
 const bKey = c => c.pid || c.id;
 const B_MIX = '__mix';
 let bpRake = 'nr', bpSum = false;
@@ -1620,11 +1671,9 @@ const qMe = (sc, hero) => QB3[sc] ? QB3[sc].hero : hero;   // 自分の席（3BE
 const Q_COL = {fold:'#4A78A8', call:'#2E8B57', check:'#2E8B57', raise:'#B03A2E'};
 const SUIT_CH = ['s','h','d','c'];
 const qChart = (pid, rake) => RC.find(c => c.pid === pid + '-' + rake);
-function qLoad(){
+function qSanitize(o){   // レンジテストの設定と苦手の記録の検査（読み込み・取り込みの両方で使う）
   const d = {cfg:{rake:'nr', sc:QSC.map(x => x.k), known:QSC.map(x => x.k), n:20, mode:'random', rangeOn:false, range:[...HANDS]}, miss:{}};
-  try {
-    const o = JSON.parse(localStorage.getItem(QKEY) || 'null');
-    if (o && typeof o === 'object'){
+  if (o && typeof o === 'object'){
       const c = o.cfg || {};
       if (c.rake in RAKE) d.cfg.rake = c.rake;
       if (Array.isArray(c.sc)){ const kn = Array.isArray(c.known) ? c.known : ['open','rutg','rbtn']; d.cfg.sc = QSC.map(x => x.k).filter(k => c.sc.includes(k) || !kn.includes(k)); }
@@ -1632,11 +1681,11 @@ function qLoad(){
       if (c.mode === 'weak') d.cfg.mode = 'weak';
       if (c.rangeOn === true) d.cfg.rangeOn = true;
       if (Array.isArray(c.range)) d.cfg.range = [...new Set(c.range.filter(h => HANDS.has(h)))];
-      if (o.miss && typeof o.miss === 'object') Object.keys(o.miss).slice(0, 400).forEach(k => { const n = Math.floor(Number(o.miss[k])); if (n >= 1) d.miss[k] = Math.min(n, 20); });
-    }
-  } catch(e) {}
+      if (o.miss && typeof o.miss === 'object') Object.keys(o.miss).slice(0, 400).forEach(k => { const n = Math.floor(Number(o.miss[k])); if (n >= 1 && k.split('|').length === 4) d.miss[k] = Math.min(n, 20); });
+  }
   return d;
 }
+function qLoad(){ try { return qSanitize(JSON.parse(localStorage.getItem(QKEY) || 'null')); } catch(e) { return qSanitize(null); } }
 const QZ = Object.assign(qLoad(), {run:null, phase:'setup', q:null, picked:null, log:[], lastKey:'', rOpen:false, rsm:'in'});
 function qSave(){ try { localStorage.setItem(QKEY, JSON.stringify({cfg:QZ.cfg, miss:QZ.miss})); } catch(e) {} }
 
@@ -1790,25 +1839,14 @@ document.addEventListener('pointercancel', qPaintEnd);
 /* 答えの画面から、レンジ表だけをポップアップで見る */
 let POP = null;   // {c, sel}
 function qPopCell(el, c, h, sel){
-  const m = cellMix(c, h), ks = c.cats.filter(x => x.id in m);
-  let bg = '', col = '', sh = '', lab = '';
-  if (ks.length === 1 && m[ks[0].id] >= 100){ bg = ks[0].c; col = textOn(bg); lab = ks[0].s; }
-  else if (ks.length){
-    let pos = 0; const st = [];
-    ks.forEach(x => { const e = pos + m[x.id]; st.push(`${x.c} ${pos}% ${e}%`); pos = e; });
-    if (pos < 100) st.push(`rgba(var(--ov),.06) ${pos}% 100%`);
-    bg = `linear-gradient(90deg,${st.join(',')})`; col = '#fff'; sh = '0 0 3px rgba(0,0,0,.9)';
-    lab = ks.length === 1 ? ks[0].s : ks.map(x => x.s.slice(0, 1)).join('');
-  }
+  const {bg, col, sh, lab} = cellLook(c, h);
   el.style.background = bg; el.style.color = col; el.style.textShadow = sh;
   el.classList.toggle('sel', sel === h);
   el.innerHTML = `${h}${lab && labelMode === 'pos' ? `<span>${esc(lab)}</span>` : ''}`;
 }
 function qPopInfo(){
-  const sel = POP.sel, c = POP.tabs[POP.t].c, m = cellMix(c, sel); let sum = 0;
-  const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
-  if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
-  $('#q-pop-i').innerHTML = `<b>${esc(sel)}</b>（${combosOf(sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}`;
+  const sel = POP.sel, c = POP.tabs[POP.t].c;
+  $('#q-pop-i').innerHTML = `<b>${esc(sel)}</b>（${combosOf(sel)}通り）… ${mixHtml(c, sel)}`;
 }
 // この問題で、まとめの表が使えるものを返す（BBの応答→BBまとめ、BTNの応答→BTNまとめ、UTGオープンへの応答→UTG対他）
 function qSumTabs(it, c){
