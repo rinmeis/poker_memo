@@ -561,7 +561,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.28';
+const VERSION = 'ver.1.3.29';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -908,9 +908,9 @@ function cardHtml(theme, rank, suit, size){
 const CARD_SAMPLE = [['A', 's'], ['K', 'h'], ['Q', 'd'], ['J', 'c']];
 function renderCards(){
   const cur = cardThemeCur(), t0 = CARD_THEMES.find(x => x.k === cur);
-  $('#cd-sub').textContent = `使用中：${cur} ${t0.n}`;
+  $('#cd-sub').textContent = `使用中：${t0.n}`;
   $('#cd-body').innerHTML = `<p class="hint" style="margin:2px 2px 12px">7種類のカードデザインの見本です。「このテーマにする」で選ぶと、この端末に保存されます。メモ・レンジテストのカードへの反映は、このあとのバージョンで入れます。</p>` +
-    CARD_THEMES.map(t => `<section class="cd-blk${t.k === cur ? ' on' : ''}"><div class="cd-h"><b>${t.k}　${esc(t.n)}</b>` +
+    CARD_THEMES.map(t => `<section class="cd-blk${t.k === cur ? ' on' : ''}"><div class="cd-h"><b>${esc(t.n)}</b>` +
       `<button class="btn ${t.k === cur ? 'primary' : 'ghost'}" data-a="cd-pick" data-v="${t.k}">${t.k === cur ? '使用中' : 'このテーマにする'}</button></div>` +
       `<div class="cd-grid">${CARD_SAMPLE.map(([r, s]) => cardHtml(t.k, r, s, 'large')).join('')}</div>` +
       `<div class="cd-row">${CARD_SAMPLE.map(([r, s]) => cardHtml(t.k, r, s, 'mini')).join('')}</div></section>`).join('');
