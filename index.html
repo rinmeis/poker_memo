@@ -271,6 +271,20 @@ textarea.body:focus{border-color:var(--gold)}
 .qfb{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;line-height:1.6;font-size:14px}
 .qfb .mk{font-size:17px;font-weight:700}
 .qfb .sm{font-size:13px;color:var(--muted)}
+.qpop{position:absolute;inset:0;z-index:20;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
+.qpop[hidden]{display:none}
+.qpop-p{width:100%;max-width:400px;max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+.qpop-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.qpop-h b{flex:1;min-width:0;font-size:15px;line-height:1.4}
+.qpop-h button{flex:none;width:44px;height:44px;font-size:22px;color:var(--muted)}
+.qpop-tabs{display:flex;gap:6px;margin:0 0 8px}
+.qpop-tabs button{flex:1;min-width:0;min-height:40px;padding:0 4px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.qpop-tabs button.on{border-color:var(--gold);color:var(--text);background:var(--panel2);font-weight:700}
+.qpop-i{font-size:13px;line-height:1.6;margin:8px 2px 0;min-height:42px}
+.qpop-lg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qpop-lg .cchip{min-height:32px;pointer-events:none}
+.qfb .qfc{display:flex;justify-content:flex-end;margin-top:8px}
+.qfb .qfc button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);color:var(--gold);font-size:14px}
 .qbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(var(--ov),.08);margin:8px 0 6px}
 .qbig{text-align:center;margin:8px 0 2px;font-size:36px;font-weight:700;color:var(--gold)}
 .qsrow{display:flex;justify-content:space-between;font-size:14px;margin-top:10px}
@@ -394,6 +408,7 @@ textarea.body:focus{border-color:var(--gold)}
     </header>
     <div class="scroll" id="q-body"></div>
     <div class="qfoot" id="q-foot" hidden></div>
+    <div class="qpop" id="q-pop" hidden></div>
   </section>
 </div>
 
@@ -470,7 +485,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.23';
+const VERSION = 'ver.1.3.26';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1772,6 +1787,59 @@ const qPaintEnd = () => { if (qPaint !== null){ qPaint = null; qSave(); } };
 document.addEventListener('pointerup', qPaintEnd);
 document.addEventListener('pointercancel', qPaintEnd);
 
+/* 答えの画面から、レンジ表だけをポップアップで見る */
+let POP = null;   // {c, sel}
+function qPopCell(el, c, h, sel){
+  const m = cellMix(c, h), ks = c.cats.filter(x => x.id in m);
+  let bg = '', col = '', sh = '', lab = '';
+  if (ks.length === 1 && m[ks[0].id] >= 100){ bg = ks[0].c; col = textOn(bg); lab = ks[0].s; }
+  else if (ks.length){
+    let pos = 0; const st = [];
+    ks.forEach(x => { const e = pos + m[x.id]; st.push(`${x.c} ${pos}% ${e}%`); pos = e; });
+    if (pos < 100) st.push(`rgba(var(--ov),.06) ${pos}% 100%`);
+    bg = `linear-gradient(90deg,${st.join(',')})`; col = '#fff'; sh = '0 0 3px rgba(0,0,0,.9)';
+    lab = ks.length === 1 ? ks[0].s : ks.map(x => x.s.slice(0, 1)).join('');
+  }
+  el.style.background = bg; el.style.color = col; el.style.textShadow = sh;
+  el.classList.toggle('sel', sel === h);
+  el.innerHTML = `${h}${lab && labelMode === 'pos' ? `<span>${esc(lab)}</span>` : ''}`;
+}
+function qPopInfo(){
+  const sel = POP.sel, c = POP.tabs[POP.t].c, m = cellMix(c, sel); let sum = 0;
+  const parts = c.cats.filter(x => x.id in m).map(x => { sum += m[x.id]; return `<i class="dot" style="background:${x.c}"></i>${esc(x.n)} ${m[x.id]}%`; });
+  if (parts.length && sum < 100) parts.push(`フォールド ${100 - sum}%`);
+  $('#q-pop-i').innerHTML = `<b>${esc(sel)}</b>（${combosOf(sel)}通り）… ${parts.length ? parts.join(' / ') : 'フォールド（レンジに入っていない）'}`;
+}
+// この問題で、まとめの表が使えるものを返す（BBの応答→BBまとめ、BTNの応答→BTNまとめ、UTGオープンへの応答→UTG対他）
+function qSumTabs(it, c){
+  const out = [], add = (pid, label) => { const x = qChart(pid, c.rake); if (x && x.id !== c.id) out.push({label, c:x}); };
+  if (it.hero === 'BB' && ['rutg', 'rhj', 'rco', 'rbtn'].includes(it.sc)) add('gw-bb-all', 'BBまとめ');
+  if (it.hero === 'BTN' && ['rutg', 'rhj', 'rco'].includes(it.sc)) add('gw-btn-all', 'BTNまとめ');
+  if (it.sc === 'rutg') add('gw-utg-all', 'UTG対他');
+  return out;
+}
+function qPopRender(){
+  const tabs = POP.tabs, c = tabs[POP.t].c, s = stats(c);
+  let g = '';
+  for (let a = 0; a < 13; a++) for (let b = 0; b < 13; b++) g += `<div data-a="qp-cell" data-h="${handName(a, b)}"></div>`;
+  const el = $('#q-pop');
+  el.innerHTML = `<div class="qpop-p"><div class="qpop-h"><b>${esc(c.name)}</b><button data-a="qp-close" aria-label="閉じる">×</button></div>` +
+    (tabs.length > 1 ? `<div class="qpop-tabs">${tabs.map((x, k) => `<button class="${k === POP.t ? 'on' : ''}" data-a="qp-tab" data-t="${k}">${esc(x.label)}</button>`).join('')}</div>` : '') +
+    `<div class="rg" id="q-pop-g">${g}</div>` +
+    `<div class="qpop-lg">${c.cats.map(x => `<span class="cchip"><i class="dot" style="background:${x.c};margin:0"></i><b>${esc(x.s)}</b> ${esc(x.n)} <em>${pct(s.t[x.id] || 0)}</em></span>`).join('')}</div>` +
+    `<p class="qpop-i" id="q-pop-i"></p><button class="btn ghost" data-a="qp-close" style="width:100%;margin-top:6px">閉じる</button></div>`;
+  el.querySelectorAll('#q-pop-g [data-h]').forEach(d => qPopCell(d, c, d.dataset.h, POP.sel));
+  qPopInfo();
+  el.hidden = false;
+}
+function qPopOpen(i){
+  const it = QZ.log[i], c = it && RC.find(x => x.id === it.chartId);
+  if (!c){ toast('この表は見つかりません'); return; }
+  POP = {tabs:[{label:'この表', c}, ...qSumTabs(it, c)], t:0, sel:it.hand};
+  qPopRender();
+}
+function qPopClose(){ POP = null; $('#q-pop').hidden = true; }
+$('#q-pop').addEventListener('click', e => { if (e.target.id === 'q-pop') qPopClose(); });
 function qStart(){
   const cfg = QZ.cfg;
   if (QZ.run){   // 苦手だけの練習を、もう一度
@@ -1841,9 +1909,11 @@ function qFeedback(q, it){
   return `<div class="qfb"><div class="mk" style="color:${col}">${mk}</div>` +
     `<div class="sm">あなたの答え: ${esc(q.opts[it.pick].short)}（この手では ${q.opts[it.pick].p}%）${it.grade === 'ng' ? ` ／ いちばん多い行動: ${esc(best.short)} ${best.p}%` : ''}</div>` +
     `<div class="qbar">${parts.map(o => `<div style="width:${o.p}%;background:${o.col}"></div>`).join('')}</div>` +
-    `<div class="sm"><b style="color:var(--text)">${q.hand}</b> の内訳: ${parts.map(o => `${esc(o.short)} ${o.p}%`).join(' / ')}</div></div>`;
+    `<div class="sm"><b style="color:var(--text)">${q.hand}</b> の内訳: ${parts.map(o => `${esc(o.short)} ${o.p}%`).join(' / ')}</div>` +
+    `<div class="qfc"><button data-a="q-pop" data-i="${QZ.log.indexOf(it)}">表で確認 ›</button></div></div>`;   // 結果画面の「表で確認」と同じ（戻るとこの画面に戻る）
 }
 function renderQuiz(){
+  if (POP) qPopClose();
   const cfg = QZ.cfg, ph = QZ.phase, okN = QZ.log.filter(x => x.grade !== 'ng').length;
   $('#q-quit').hidden = ph !== 'play';
   $('#q-title').textContent = ph === 'setup' ? 'レンジテスト' : ph === 'result' ? '結果' : (qN() ? `${QZ.log.length + (QZ.picked === null ? 1 : 0)} / ${qN()}` : `${QZ.log.length + (QZ.picked === null ? 1 : 0)}問目`);
@@ -1926,6 +1996,10 @@ document.addEventListener('click', async e => {
     case 'q-next': if (Date.now() - (QZ.answeredAt || 0) < 350) break; qNext(); break;
     case 'q-again': qStart(); break;
     case 'q-setup': QZ.phase = 'setup'; QZ.run = null; renderQuiz(); break;
+    case 'q-pop': qPopOpen(+el.dataset.i); break;
+    case 'qp-close': qPopClose(); break;
+    case 'qp-tab': if (POP){ POP.t = +el.dataset.t; qPopRender(); } break;
+    case 'qp-cell': if (POP){ POP.sel = el.dataset.h; document.querySelectorAll('#q-pop-g [data-h]').forEach(d => d.classList.toggle('sel', d.dataset.h === POP.sel)); qPopInfo(); } break;
     case 'q-chart': {
       const it = QZ.log[+el.dataset.i];
       if (!it || !RC.some(x => x.id === it.chartId)){ toast('この表は見つかりません'); break; }
