@@ -91,7 +91,7 @@ svg{display:block}
 .tgl{font-size:12px;padding:3px 8px;border-radius:6px;background:rgba(var(--ov),.08);color:var(--text)}
 .n-top time{margin-left:auto;font-size:12px;color:var(--muted)}
 .n-cards{display:flex;align-items:center;gap:4px;margin-bottom:8px;flex-wrap:wrap}
-.n-cards .sep{width:1px;height:34px;background:var(--line);margin:0 6px}
+.n-cards .sep{width:1px;height:40px;background:var(--line);margin:0 6px}
 .n-body{margin:0;font-size:14px;line-height:1.5;color:var(--body);max-height:calc(1.5em * 2);overflow:hidden;white-space:pre-wrap;word-break:break-word}
 .note.expanded .n-body{max-height:none;overflow:visible}
 .n-more{display:flex;align-items:center;justify-content:flex-end;gap:2px;width:100%;min-height:44px;margin-bottom:-12px;padding:0 2px;font-size:13px;color:var(--gold)}
@@ -100,16 +100,8 @@ svg{display:block}
 .empty-msg{padding:40px 12px;text-align:center;color:var(--muted);line-height:1.8;font-size:14px}
 
 .pc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;background:var(--face);color:#1b1b1b;border-radius:6px;border:1px solid rgba(0,0,0,.25);font-weight:700;line-height:1.05;flex:none}
-.pc b{font-weight:700}
-.pc i{font-style:normal}
-.pc.sh{color:var(--red)}
-.pc.sd{color:var(--blue)}
-.pc.sc{color:var(--green)}
-.pc.x{background:transparent;border:1.5px dashed var(--gold);color:var(--gold)}
 .pc.empty{background:rgba(var(--ov),.04);border:1.5px dashed rgba(var(--ov),.28);color:var(--muted);font-weight:400}
 .pc.empty.off{opacity:.35}
-.pc.sm{width:30px;height:42px;font-size:14px}
-.pc.sm i{font-size:12px}
 
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .seg button{min-height:44px;border-radius:9px;font-size:13px;white-space:nowrap;padding:0 2px}
@@ -119,18 +111,16 @@ h2.lb{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--muted);letter
 .lbrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:4px;font-size:11px;color:var(--muted)}
 .lbrow span{border-bottom:1px solid var(--line);padding-bottom:2px;text-align:center}
 .slot{display:block;width:100%;min-height:44px;border-radius:8px}
-.slot .pc{width:100%;aspect-ratio:3/4;font-size:clamp(18px,6vw,26px);border-radius:8px}
-.slot .pc i{font-size:.85em}
+.slot .pc{width:100%;aspect-ratio:5/7;font-size:clamp(18px,6vw,26px);border-radius:8px}
 .slot:disabled{cursor:default}
-.slot:not(:disabled):active .pc{transform:scale(.96)}
+.slot:not(:disabled):active .pc,.slot:not(:disabled):active .cw{transform:scale(.96)}
 .gap{margin-top:10px}
 .slot.dim{opacity:.4}
 .sstrip{display:flex;gap:8px;padding:10px 14px 2px;flex:none}
 .pksw{width:54px;text-align:center;font-size:11px;color:var(--muted)}
 .pks{display:block;width:100%;border-radius:8px}
-.pks .pc{width:100%;aspect-ratio:3/4;font-size:20px;border-radius:8px}
-.pks .pc i{font-size:.85em}
-.pks.cur .pc{box-shadow:0 0 0 2px var(--gold)}
+.pks .pc{width:100%;aspect-ratio:5/7;font-size:20px;border-radius:8px}
+.pks.cur .pc,.pks.cur .cw{box-shadow:0 0 0 2px var(--gold);border-radius:8px}
 .pksw span{display:block;margin-top:2px}
 
 .tagin{display:flex;gap:8px;margin:2px 0 10px}
@@ -220,11 +210,7 @@ textarea.body:focus{border-color:var(--gold)}
 .sh-h h3{margin:0;flex:1;font-size:16px}
 .sh-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px}
 .sgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}
-.ck{min-height:46px;border-radius:8px;background:var(--face);color:#1b1b1b;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:1px;border:2px solid transparent}
-.ck i{font-style:normal;font-size:14px}
-.ck.sh{color:var(--red)}
-.ck.sd{color:var(--blue)}
-.ck.sc{color:var(--green)}
+.ck{display:block;padding:0;border-radius:8px;background:none;border:2px solid transparent}
 .ck.dis{opacity:.22;cursor:default}
 .ck.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .sh-f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);flex:none}
@@ -244,8 +230,6 @@ textarea.body:focus{border-color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);z-index:70;background:#000c;color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:20px;font-size:14px;max-width:90vw;text-align:center;pointer-events:none}
 
 /* ---- レンジテスト ---- */
-.pc.lg{width:46px;height:64px;font-size:22px}
-.pc.lg i{font-size:.85em}
 .qinfo{font-size:14px;line-height:1.6;margin:2px 2px 8px}
 .qstage{position:relative;width:100%;max-width:380px;aspect-ratio:1/.82;margin:0 auto 4px}
 .qfelt{position:absolute;left:11%;right:11%;top:12%;bottom:12%;border-radius:50%;background:var(--felt);border:1px solid var(--line)}
@@ -364,6 +348,14 @@ textarea.body:focus{border-color:var(--gold)}
 .t22.mini .mid{display:block;left:auto;top:auto;right:3px;bottom:4px;width:16px;height:16px}
 .t21.spade,.t22.spade{--c:#20242b} .t21.heart,.t22.heart{--c:#c62a35}
 .t21.diamond,.t22.diamond{--c:#1b5cc4} .t21.club,.t22.club{--c:#1b7a43}
+/* 不明のカード(X)：テーマの形で、色は紫（4つのスートのどれとも違う色）。Xは数字(A,Kなど)と同じ場所に出し、マークは見えなくする */
+.t11.unk{--c:#6d3fb2} .t13.unk{--c:#b57bff} .t14.unk{--c:#c39bff} .t15.unk{--c:#7a4bc7;--m:#d9c2ff}
+.t19.unk{--c:#b57bff} .t21.unk,.t22.unk{--c:#7b3fbf}
+.card.unk .ix svg{visibility:hidden}
+/* ミニカード(40x56)を、枠の大きさに合わせて拡大縮小して見せる。固定の大きさは --k を直接指定、枠いっぱいに広げるもの(.fl)は fitCw() が --k を決める */
+.cw{display:block;position:relative;flex:none}
+.cw.fl{width:100%;aspect-ratio:5/7}
+.cw .card{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(var(--k,1))}
 /* 見本の画面 */
 .cd-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .cd-blk{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:8px;min-width:0}
@@ -374,7 +366,7 @@ textarea.body:focus{border-color:var(--gold)}
 /* 大きいカードは実寸（130×182）の2×2を、列の幅に合わせて縮めて見せる（--s は fitCards が決める） */
 .cd-fit{width:100%;height:calc(374px * var(--s, .55));overflow:hidden}
 .cd-grid{display:grid;grid-template-columns:repeat(2,130px);gap:10px;width:270px;transform:scale(var(--s, .55));transform-origin:0 0}
-.cd-row{display:grid;grid-template-columns:repeat(2,40px);gap:8px;justify-content:center;margin-top:8px}
+.cd-row{display:grid;grid-template-columns:repeat(auto-fit,40px);gap:8px;justify-content:center;margin-top:8px}
 #cd-body{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px)}
 </style>
 </head>
@@ -564,7 +556,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.30';
+const VERSION = 'ver.1.3.31';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -641,10 +633,16 @@ const expanded = new Set();
 const noteExpanded = new Set();   // 全文を広げているメモ(id)。アプリを開いている間だけ保持
 
 /* ---------- 部品 ---------- */
+// 選んだテーマ(cardThemeCur)のカードを返す。cls: 'sm'=一覧など小さく / 'lg'=レンジテストのハンド / ''=枠の幅いっぱい
 function cardEl(c, cls = 'sm'){
-  if (c === 'X') return `<span class="pc x ${cls}"><b>X</b></span>`;
-  return `<span class="pc s${c[1]} ${cls}"><b>${c[0]==='T'?'10':c[0]}</b><i>${SYM[c[1]]}</i></span>`;
+  const card = cardHtml(cardThemeCur(), c === 'X' ? 'X' : c[0], c === 'X' ? 'x' : c[1], 'mini');
+  if (cls === '') return `<span class="cw fl">${card}</span>`;
+  const k = cls === 'lg' ? 1.2 : .9;
+  return `<span class="cw" style="--k:${k};width:${40 * k}px;height:${56 * k}px">${card}</span>`;
 }
+// 枠いっぱいのカード(.cw.fl)の縮尺を、枠の幅から決める。描画のあとに fitCw(その部分) を呼ぶ（画面が隠れているときは、見えた時に自動で合う）
+const cwRO = new ResizeObserver(es => es.forEach(e => { const w = e.contentRect.width; if (w) e.target.style.setProperty('--k', (w / 40).toFixed(4)); }));
+function fitCw(root){ root.querySelectorAll('.cw.fl:not([data-ro])').forEach(el => { el.dataset.ro = '1'; cwRO.observe(el); }); }
 const ico = {
   list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
   plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -739,6 +737,7 @@ function renderEditCards(){
   $('#e-cards').innerHTML =
     `<div class="lbrow"><span style="grid-column:span 2">ハンド</span></div><div class="row5">${slot('hand',0,'ハンド1枚目')}${slot('hand',1,'ハンド2枚目')}</div>` +
     `<div class="lbrow gap"><span style="grid-column:span 3">フロップ</span><span>ターン</span><span>リバー</span></div><div class="row5">${[0,1,2,3,4].map(i => slot('board', i, `${SLOT_LB[i]}（${i+1}枚目）`)).join('')}</div>`;
+  fitCw($('#e-cards'));
 }
 function renderEditTags(){
   $('#e-tagchips').innerHTML = draft.tags.map(t => `<button class="chip tg" data-a="tag-rm" data-v="${esc(t)}" aria-label="${esc(t)}を外す">${esc(t)} <b>×</b></button>`).join('') +
@@ -805,8 +804,9 @@ function openSheet(group, i){
   const used = new Set(draft[group === 'hand' ? 'board' : 'hand'].filter(c => c && c !== 'X'));
   $('#sh-grid').innerHTML = SUITS.map(([s,sym]) => `<div class="sgrid">${RANKS.map(r => {
     const c = r + s, dis = used.has(c);
-    return `<button class="ck s${s}${dis?' dis':''}" data-a="pick" data-c="${c}" ${dis?'disabled':''} aria-label="${r==='T'?'10':r}${sym}">${r==='T'?'10':r}<i>${sym}</i></button>`;
+    return `<button class="ck${dis?' dis':''}" data-a="pick" data-c="${c}" ${dis?'disabled':''} aria-label="${r==='T'?'10':r}${sym}">${cardEl(c, '')}</button>`;
   }).join('')}</div>`).join('');
+  fitCw($('#sh-grid'));
   renderSheet();
   $('#sheet-bg').hidden = false;
   $('#sh-grid').scrollTop = 0;
@@ -815,6 +815,7 @@ function renderSheet(){
   const lb = slotLabels(sheet.group);
   $('#sh-strip').innerHTML = sheet.slots.map((c, i) =>
     `<div class="pksw"><button class="pks${i === sheet.cur ? ' cur' : ''}" data-a="sslot" data-i="${i}" aria-label="${lb[i]}">${c ? cardEl(c,'') : '<span class="pc empty">＋</span>'}</button><span>${lb[i]}</span></div>`).join('');
+  fitCw($('#sh-strip'));
   document.querySelectorAll('#sh-grid .ck').forEach(b => b.classList.toggle('sel', sheet.slots.includes(b.dataset.c)));
 }
 function commitSheet(){
@@ -899,15 +900,16 @@ const CARD_THEMES = [
   {k:'t11', n:'ダークソリッド'}, {k:'t13', n:'ネオン管'}, {k:'t14', n:'明色の面塗り'}, {k:'t15', n:'ダーク＋色ブロック'},
   {k:'t19', n:'黒の設計図'}, {k:'t21', n:'はみ出しマーク'}, {k:'t22', n:'斜め2分割'}
 ];
-const CARD_SUITS = {s:['spade', 'スペード'], h:['heart', 'ハート'], d:['diamond', 'ダイヤ'], c:['club', 'クラブ']};
+const CARD_SUITS = {s:['spade', 'スペード'], h:['heart', 'ハート'], d:['diamond', 'ダイヤ'], c:['club', 'クラブ'], x:['unk', '不明']};
 const CARD_KEY = 'pm_card_theme';
 function cardThemeCur(){ let t = ''; try { t = localStorage.getItem(CARD_KEY) || ''; } catch(e) {} return CARD_THEMES.some(x => x.k === t) ? t : 't11'; }
 // カード1枚。theme・rank・suit・size（large / mini）を渡して描画する（テーマごとに部品は分けない）。
 // 保存するのはランクとスートだけで、見た目はここで決まるので、テーマを変えても保存済みのデータは変わらない
 function cardHtml(theme, rank, suit, size){
-  const [sym, nm] = CARD_SUITS[suit], label = `${nm}の${rank === 'T' ? '10' : rank}`;
-  const ix = cls => `<div class="ix${cls}"><b>${rank}</b><svg><use href="#${sym}"/></svg></div>`;
-  return `<div class="card ${theme} ${sym} ${size}" role="img" aria-label="${label}">${ix('')}<svg class="mid"><use href="#${sym}"/></svg>${ix(' br')}</div>`;
+  const [sym, nm] = CARD_SUITS[suit], unk = suit === 'x';   // x = 不明のカード(X)。マークなし
+  const label = unk ? '不明のカード' : `${nm}の${rank === 'T' ? '10' : rank}`;
+  const ix = cls => `<div class="ix${cls}"><b>${rank}</b><svg><use href="#${unk ? 'spade' : sym}"/></svg></div>`;   // Xは見えないマークで場所をそろえる
+  return `<div class="card ${theme} ${sym} ${size}" role="img" aria-label="${label}">${ix('')}${unk ? '' : `<svg class="mid"><use href="#${sym}"/></svg>`}${ix(' br')}</div>`;
 }
 const CARD_SAMPLE = [['A', 's'], ['K', 'h'], ['Q', 'd'], ['J', 'c']];
 function renderCards(){
