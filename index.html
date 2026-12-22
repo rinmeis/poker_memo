@@ -311,9 +311,77 @@ textarea.body:focus{border-color:var(--gold)}
 .thm button.on{border-color:var(--gold);font-weight:700}
 .thm .dots{display:flex;gap:3px}
 .thm .dots i{width:16px;height:16px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.45)}
+/* ---------- カードデザイン（7テーマ。仕様書 poker-card-design-spec.md の6章） ---------- */
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/inter-700.woff2) format('woff2')}
+@font-face{font-family:Orbitron;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/orbitron-700.woff2) format('woff2')}
+@font-face{font-family:'Space Mono';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/spacemono-700.woff2) format('woff2')}
+@font-face{font-family:Jost;font-weight:700;font-style:normal;font-display:swap;src:url(fonts/jost-700.woff2) format('woff2')}
+.card{position:relative;box-sizing:border-box;overflow:hidden;flex:none;line-height:1}
+.card b{font-weight:700}
+.card .ix{position:absolute;z-index:1;top:10px;left:12px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:30px}
+.card .ix svg{width:20px;height:20px}
+.card .br{top:auto;left:auto;right:12px;bottom:10px;transform:rotate(180deg)}
+.card .mid{position:absolute;z-index:1;left:33px;top:59px;width:64px;height:64px}
+.card.large{width:130px;height:182px;border-radius:12px}
+.card.mini{width:40px;height:56px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.card.mini .ix{position:static;gap:2px;font-size:20px}
+.card.mini .ix svg{width:16px;height:16px}
+.card.mini .br,.card.mini .mid{display:none}
+.t11{font-family:Inter,sans-serif;background:var(--c);color:#fff;border:1px solid #ffffff40}
+.t11.spade{--c:#3b4252} .t11.heart{--c:#b42c39} .t11.diamond{--c:#1d5cba} .t11.club{--c:#1b7443}
+.t13{font-family:Orbitron,sans-serif;background:#0c0a1d;color:var(--c);border:3px solid var(--c)}
+.t13.large{box-shadow:inset 0 0 18px var(--c),0 0 8px var(--c)}
+.t13.mini{border-width:2px}
+.t13.spade{--c:#eef1f6} .t13.heart{--c:#ff5a67} .t13.diamond{--c:#4da3ff} .t13.club{--c:#3ddc7a}
+.t14{font-family:Orbitron,sans-serif;background:var(--c);color:#0c0a1d;border:1px solid #0c0a1d33}
+.t14.spade{--c:#e4e8f0} .t14.heart{--c:#ff6b75} .t14.diamond{--c:#5aaaff} .t14.club{--c:#4fe08a}
+.t15{font-family:Inter,sans-serif;background:#171a21;color:#fff;border:1px solid #3a404d}
+.t15.large{box-shadow:inset 0 6px 0 var(--c),inset 0 -6px 0 var(--c)}
+.t15.large::before,.t15.large::after{content:"";position:absolute;width:44px;height:72px;background:var(--c)}
+.t15.large::before{left:0;top:0;border-radius:0 0 14px 0}
+.t15.large::after{right:0;bottom:0;border-radius:14px 0 0 0}
+.t15 .mid{color:var(--m)}
+.t15.mini{background:var(--c);border-color:#ffffff55}
+.t15.spade{--c:#4a5266;--m:#eef1f6} .t15.heart{--c:#c62a35;--m:#ff5a67}
+.t15.diamond{--c:#1b5cc4;--m:#4da3ff} .t15.club{--c:#1b7a43;--m:#3ddc7a}
+.t19{font-family:'Space Mono',monospace;background:#10131a;color:var(--c);border:2px solid var(--c)}
+.t19.large{background:linear-gradient(#ffffff14 1px,transparent 1px) 0 0/13px 13px,linear-gradient(90deg,#ffffff14 1px,transparent 1px) 0 0/13px 13px,#10131a}
+.t19.large::before{content:"";position:absolute;left:22px;top:48px;width:84px;height:84px;border-radius:50%;border:1px dashed var(--c)}
+.t19.spade{--c:#eef1f6} .t19.heart{--c:#ff5a67} .t19.diamond{--c:#4da3ff} .t19.club{--c:#3ddc7a}
+.t21{font-family:Jost,sans-serif;background:#fdfdfb;color:var(--c);border:3px solid var(--c)}
+.t21.mini{border-width:2px}
+.t21 .br,.t21 .ix svg,.t21.mini .ix svg{display:none}
+.t21.large .ix{top:8px;font-size:60px}
+.t21.large .mid{left:auto;top:auto;right:-36px;bottom:-24px;width:140px;height:140px}
+.t21.mini .ix{position:absolute;top:4px;left:5px}
+.t21.mini .mid{display:block;left:auto;top:auto;right:-6px;bottom:-5px;width:30px;height:30px}
+.t22{font-family:Jost,sans-serif;background:linear-gradient(135deg,var(--c) 0 50%,#fff 50%);color:#fff;border:1px solid var(--c)}
+.t22 .br,.t22 .ix svg,.t22.mini .ix svg{display:none}
+.t22 .mid{color:var(--c)}
+.t22.large .ix{font-size:58px}
+.t22.large .mid{left:auto;top:auto;right:12px;bottom:14px;width:58px;height:58px}
+.t22.mini .ix{position:absolute;top:3px;left:4px}
+.t22.mini .mid{display:block;left:auto;top:auto;right:3px;bottom:4px;width:16px;height:16px}
+.t21.spade,.t22.spade{--c:#20242b} .t21.heart,.t22.heart{--c:#c62a35}
+.t21.diamond,.t22.diamond{--c:#1b5cc4} .t21.club,.t22.club{--c:#1b7a43}
+/* 見本の画面 */
+.cd-blk{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px;margin:0 0 12px}
+.cd-blk.on{border-color:var(--gold)}
+.cd-h{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.cd-h b{flex:1;min-width:0;font-size:15px;line-height:1.4}
+.cd-h .btn{flex:none;min-height:44px;padding:0 12px;font-size:13px}
+.cd-grid{display:grid;grid-template-columns:repeat(2,130px);gap:10px;justify-content:center;padding:2px 0 12px}
+.cd-row{display:flex;gap:8px;justify-content:center;padding:0 0 2px}
+#cd-body{padding-left:calc(env(safe-area-inset-left) + 12px);padding-right:calc(env(safe-area-inset-right) + 12px)}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="spade" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C12 2 3 8.8 3 14.2C3 17 5.1 18.8 7.5 18.8C9 18.8 10.4 18.1 11.2 16.9C11.1 19.2 10.2 20.9 8.6 22H15.4C13.8 20.9 12.9 19.2 12.8 16.9C13.6 18.1 15 18.8 16.5 18.8C18.9 18.8 21 17 21 14.2C21 8.8 12 2 12 2Z"/></symbol>
+  <symbol id="heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C12 21 2.5 14.5 2.5 8.2C2.5 5.1 4.8 3 7.4 3C9.4 3 11.1 4.2 12 6C12.9 4.2 14.6 3 16.6 3C19.2 3 21.5 5.1 21.5 8.2C21.5 14.5 12 21 12 21Z"/></symbol>
+  <symbol id="diamond" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2L20 12L12 22L4 12Z"/></symbol>
+  <symbol id="club" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5a4.4 4.4 0 0 1 3.2 7.4a4.4 4.4 0 1 1-2.4 7.1c.1 2.2 1 3.9 2.6 5H8.6c1.6-1.1 2.5-2.8 2.6-5a4.4 4.4 0 1 1-2.4-7.1A4.4 4.4 0 0 1 12 2.5Z"/></symbol>
+</svg>
 <div id="app">
   <section class="screen" id="s-list" hidden>
     <header class="hd">
@@ -399,6 +467,14 @@ textarea.body:focus{border-color:var(--gold)}
     </div>
   </section>
 
+  <section class="screen" id="s-cards" hidden>
+    <header class="hd">
+      <button class="ib" data-a="cd-back" aria-label="戻る"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="grow"><h1 style="font-size:18px">カードデザイン</h1><p class="sub" id="cd-sub"></p></div>
+    </header>
+    <div class="scroll" id="cd-body"></div>
+  </section>
+
   <section class="screen" id="s-quiz" hidden>
     <header class="hd">
       <button class="ib" data-a="q-back" aria-label="戻る"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -426,6 +502,7 @@ textarea.body:focus{border-color:var(--gold)}
     <div class="menu-b">
       <h2 class="lb" style="margin-top:2px">テーマ</h2>
       <div class="thm" id="thm"></div>
+      <button class="btn ghost" data-a="cards-open" style="width:100%;margin:10px 0 2px">カードデザイン（7テーマの見本） ›</button>
       <p id="menu-info"></p>
       <button class="btn primary" data-a="export">データを書き出す（JSON）</button>
       <button class="btn ghost" data-a="import">データを読み込む（JSON）</button>
@@ -484,7 +561,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.27';
+const VERSION = 'ver.1.3.28';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -786,7 +863,8 @@ function show(name){
   if (name === 'ranges') renderRanges();
   if (name === 'chart') renderChart();
   if (name === 'quiz') renderQuiz();
-  ['list','edit','tags','ranges','chart','quiz'].forEach(n => $('#s-' + n).hidden = n !== name);
+  if (name === 'cards') renderCards();
+  ['list','edit','tags','ranges','chart','quiz','cards'].forEach(n => $('#s-' + n).hidden = n !== name);
   if (name !== 'edit') markNoteOverflow();
 }
 const refresh = () => { if (screen === 'list') renderList(); else if (screen === 'tags') renderTags(); };
@@ -812,6 +890,32 @@ function renderTheme(){
 }
 applyTheme(curTheme());
 
+/* ---------- カードデザイン（7テーマ） ---------- */
+const CARD_THEMES = [
+  {k:'t11', n:'ダークソリッド'}, {k:'t13', n:'ネオン管'}, {k:'t14', n:'明色の面塗り'}, {k:'t15', n:'ダーク＋色ブロック'},
+  {k:'t19', n:'黒の設計図'}, {k:'t21', n:'はみ出しマーク'}, {k:'t22', n:'斜め2分割'}
+];
+const CARD_SUITS = {s:['spade', 'スペード'], h:['heart', 'ハート'], d:['diamond', 'ダイヤ'], c:['club', 'クラブ']};
+const CARD_KEY = 'pm_card_theme';
+function cardThemeCur(){ let t = ''; try { t = localStorage.getItem(CARD_KEY) || ''; } catch(e) {} return CARD_THEMES.some(x => x.k === t) ? t : 't11'; }
+// カード1枚。theme・rank・suit・size（large / mini）を渡して描画する（テーマごとに部品は分けない）。
+// 保存するのはランクとスートだけで、見た目はここで決まるので、テーマを変えても保存済みのデータは変わらない
+function cardHtml(theme, rank, suit, size){
+  const [sym, nm] = CARD_SUITS[suit], label = `${nm}の${rank === 'T' ? '10' : rank}`;
+  const ix = cls => `<div class="ix${cls}"><b>${rank}</b><svg><use href="#${sym}"/></svg></div>`;
+  return `<div class="card ${theme} ${sym} ${size}" role="img" aria-label="${label}">${ix('')}<svg class="mid"><use href="#${sym}"/></svg>${ix(' br')}</div>`;
+}
+const CARD_SAMPLE = [['A', 's'], ['K', 'h'], ['Q', 'd'], ['J', 'c']];
+function renderCards(){
+  const cur = cardThemeCur(), t0 = CARD_THEMES.find(x => x.k === cur);
+  $('#cd-sub').textContent = `使用中：${cur} ${t0.n}`;
+  $('#cd-body').innerHTML = `<p class="hint" style="margin:2px 2px 12px">7種類のカードデザインの見本です。「このテーマにする」で選ぶと、この端末に保存されます。メモ・レンジテストのカードへの反映は、このあとのバージョンで入れます。</p>` +
+    CARD_THEMES.map(t => `<section class="cd-blk${t.k === cur ? ' on' : ''}"><div class="cd-h"><b>${t.k}　${esc(t.n)}</b>` +
+      `<button class="btn ${t.k === cur ? 'primary' : 'ghost'}" data-a="cd-pick" data-v="${t.k}">${t.k === cur ? '使用中' : 'このテーマにする'}</button></div>` +
+      `<div class="cd-grid">${CARD_SAMPLE.map(([r, s]) => cardHtml(t.k, r, s, 'large')).join('')}</div>` +
+      `<div class="cd-row">${CARD_SAMPLE.map(([r, s]) => cardHtml(t.k, r, s, 'mini')).join('')}</div></section>`).join('');
+}
+
 /* ---------- バックアップ ---------- */
 function openMenu(){
   renderTheme();
@@ -821,7 +925,7 @@ function openMenu(){
 }
 async function exportJson(){
   const data = JSON.stringify({app:'poker_memo', version:4, exportedAt:isoNow(), notes, ranges:RC,
-    extras:{theme:curTheme(), rangeView:labelMode, quiz:{cfg:QZ.cfg, miss:QZ.miss}, build:BSTAT}}, null, 2);
+    extras:{theme:curTheme(), cardTheme:cardThemeCur(), rangeView:labelMode, quiz:{cfg:QZ.cfg, miss:QZ.miss}, build:BSTAT}}, null, 2);
   const d = new Date(), p = n => String(n).padStart(2,'0');
   const name = `poker_memo_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
   const file = new File([data], name, {type:'application/json'});
@@ -846,6 +950,7 @@ async function importJson(file){
   let xp = null;
   if (ex){
     const th = THEMES.some(x => x.k === ex.theme) ? ex.theme : null;
+    const ct = CARD_THEMES.some(x => x.k === ex.cardTheme) ? ex.cardTheme : null;
     const rv = ex.rangeView === 'plain' || ex.rangeView === 'pos' ? ex.rangeView : null;
     const qz = ex.quiz && typeof ex.quiz === 'object' ? qSanitize(ex.quiz) : null, hasCfg = !!(qz && ex.quiz.cfg && typeof ex.quiz.cfg === 'object');
     const bs = bSanitize(ex.build);
@@ -853,8 +958,8 @@ async function importJson(file){
     let missN = 0, buildN = 0;
     if (qz) Object.keys(qz.miss).forEach(k => { if (!(k in miss) || qz.miss[k] > miss[k]){ miss[k] = qz.miss[k]; missN++; } });   // 回数の多い方を残す
     Object.keys(bs).forEach(k => { if (!(k in build) || bs[k].n > build[k].n){ build[k] = bs[k]; buildN++; } });   // 回数の多い方を残す
-    const setN = (th && th !== curTheme()) || (rv && rv !== labelMode) || (hasCfg && JSON.stringify(qz.cfg) !== JSON.stringify(QZ.cfg)) ? 1 : 0;
-    xp = {th, rv, qz: hasCfg ? qz : null, miss, build, missN, buildN, setN};
+    const setN = (th && th !== curTheme()) || (ct && ct !== cardThemeCur()) || (rv && rv !== labelMode) || (hasCfg && JSON.stringify(qz.cfg) !== JSON.stringify(QZ.cfg)) ? 1 : 0;
+    xp = {th, ct, rv, qz: hasCfg ? qz : null, miss, build, missN, buildN, setN};
   }
   const xChanged = xp && (xp.missN || xp.buildN || xp.setN);
   if (!inc.length && !rinc.length && !xp){ toast('読み込めるメモ・レンジ表が見つかりませんでした'); return; }
@@ -882,6 +987,7 @@ async function importJson(file){
   if (xp){
     try {
       if (xp.th){ localStorage.setItem(THEME_KEY, xp.th); applyTheme(xp.th); renderTheme(); }
+      if (xp.ct) localStorage.setItem(CARD_KEY, xp.ct);
       if (xp.rv){ labelMode = xp.rv; localStorage.setItem(RVKEY, xp.rv); }
       if (xp.qz) QZ.cfg = xp.qz.cfg;
       QZ.miss = xp.miss; qSave();
@@ -2173,6 +2279,9 @@ document.addEventListener('click', async e => {
     }
     case 'menu': openMenu(); break;
     case 'menu-close': $('#menu-bg').hidden = true; break;
+    case 'cards-open': $('#menu-bg').hidden = true; show('cards'); break;
+    case 'cd-back': show('list'); break;
+    case 'cd-pick': try { localStorage.setItem(CARD_KEY, v); } catch(err) {} renderCards(); toast('カードデザインを変えました'); break;
     case 'theme': try { localStorage.setItem(THEME_KEY, v); } catch(e) {} applyTheme(v); renderTheme(); break;
     case 'export': exportJson(); break;
     case 'import': $('#imp').click(); break;
