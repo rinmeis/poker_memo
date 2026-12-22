@@ -262,6 +262,9 @@ textarea.body:focus{border-color:var(--gold)}
 .qopts{display:flex;gap:8px;margin:8px 0 10px}
 .qopt{flex:1;min-width:0;min-height:58px;padding:0 4px;border-radius:12px;background:var(--panel);border:2px solid var(--line);font-size:15px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .qopt small{font-size:12px;font-weight:400;color:var(--muted)}
+.qnext{flex:1;min-width:0;min-height:58px;font-size:16px}
+.qfoot{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:10px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 16px)}
+.qfoot .qopts{margin:0}
 .qopt:not(.done):active{background:var(--panel2)}
 .qopt.done{cursor:default}
 .qopt.pick{border-color:var(--gold)}
@@ -390,6 +393,7 @@ textarea.body:focus{border-color:var(--gold)}
       <button class="ib txt" data-a="q-quit" id="q-quit" hidden>やめる</button>
     </header>
     <div class="scroll" id="q-body"></div>
+    <div class="qfoot" id="q-foot" hidden></div>
   </section>
 </div>
 
@@ -466,7 +470,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.3.21';
+const VERSION = 'ver.1.3.23';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -1786,7 +1790,7 @@ function qStart(){
 function qAnswer(i){
   const q = QZ.q;
   if (!q || QZ.picked !== null || !q.opts[i]) return;
-  QZ.picked = i;
+  QZ.picked = i; QZ.answeredAt = Date.now();
   const p = q.opts[i].p, g = p >= 50 ? 'ok' : p >= 10 ? 'mid' : 'ng';
   QZ.log.push({sc:q.sc, hero:q.hero, me:q.me, hand:q.hand, cards:q.cards, chartId:q.chartId, opts:q.opts, pick:i, grade:g});
   if (g === 'ng') QZ.miss[q.key] = Math.min(20, (QZ.miss[q.key] || 0) + 1);
@@ -1844,7 +1848,7 @@ function renderQuiz(){
   $('#q-quit').hidden = ph !== 'play';
   $('#q-title').textContent = ph === 'setup' ? 'レンジテスト' : ph === 'result' ? '結果' : (qN() ? `${QZ.log.length + (QZ.picked === null ? 1 : 0)} / ${qN()}` : `${QZ.log.length + (QZ.picked === null ? 1 : 0)}問目`);
   $('#q-sub').textContent = ph === 'play' ? `${QZ.run ? '苦手だけ ・ ' : ''}${RAKE[cfg.rake]} ・ 正解 ${okN} / ${QZ.log.length}` : '';
-  let h = '';
+  let h = '', foot = '';   // foot: 画面の一番下に固定する選択肢と「次へ」
   if (ph === 'setup'){
     const missN = Object.keys(QZ.miss).length;
     h = `<h2 class="lb" style="margin-top:4px">レーキ</h2><div class="chips wrap">${Object.keys(RAKE).map(k => chip(cfg.rake === k ? 'on' : '', 'q-rake', k, esc(RAKE[k]))).join('')}</div>` +
@@ -1858,8 +1862,10 @@ function renderQuiz(){
   } else if (ph === 'play' && QZ.q){
     const q = QZ.q, it = QZ.picked === null ? null : QZ.log[QZ.log.length - 1], last = qN() > 0 && QZ.log.length >= qN();
     h = `<p class="qinfo">${qSituation(q)}</p><div class="qstage">${qTableHtml(q)}</div>` +
-      `<div class="qopts">${q.opts.map((o, i) => `<button class="qopt${it ? ' done' : ''}${it && it.pick === i ? ' pick' : ''}" data-a="q-ans" data-i="${i}">${esc(o.label)}${it ? `<small>${o.p}%</small>` : ''}</button>`).join('')}</div>` +
-      (it ? qFeedback(q, it) + `<button class="btn primary" data-a="q-next" style="width:100%">${last ? '結果を見る' : '次へ'}</button>` : '');
+      // 答えを選んだあとは、選択肢と同じ場所に「次へ」を出す（結果の詳しい内訳は、その下の枠に出る）
+      (it ? qFeedback(q, it) : '');
+    foot = it ? `<div class="qopts"><button class="btn primary qnext" data-a="q-next">${last ? '結果を見る' : '次へ'}</button></div>`
+              : `<div class="qopts">${q.opts.map((o, i) => `<button class="qopt" data-a="q-ans" data-i="${i}">${esc(o.label)}</button>`).join('')}</div>`;
   } else if (ph === 'result'){
     const n = QZ.log.length, mid = QZ.log.filter(x => x.grade === 'mid').length, misses = QZ.log.map((x, i) => [x, i]).filter(([x]) => x.grade === 'ng');
     h = `<div class="qbig">${okN} / ${n}</div><div style="text-align:center;color:var(--muted);font-size:13px">正解率 ${n ? Math.round(okN / n * 100) : 0}%（うち許容 ${mid}）・${esc(RAKE[cfg.rake])}${cfg.rangeOn ? `・範囲 ${cfg.range.length}手` : ''}</div><h2 class="lb">状況ごと</h2>` +
@@ -1879,6 +1885,7 @@ function renderQuiz(){
     h = '<div class="empty-msg">出題できる表がありません。<br>レンジ表で「初期の表を追加」を押してください。</div><div class="qgo"><button class="btn ghost" data-a="q-setup">設定に戻る</button></div>';
   }
   $('#q-body').innerHTML = h;
+  $('#q-foot').innerHTML = foot; $('#q-foot').hidden = !foot;
   if (ph !== 'setup') $('#q-body').scrollTop = 0;
 }
 
@@ -1916,7 +1923,7 @@ document.addEventListener('click', async e => {
     }
     case 'q-start': qStart(); break;
     case 'q-ans': qAnswer(+el.dataset.i); break;
-    case 'q-next': qNext(); break;
+    case 'q-next': if (Date.now() - (QZ.answeredAt || 0) < 350) break; qNext(); break;
     case 'q-again': qStart(); break;
     case 'q-setup': QZ.phase = 'setup'; QZ.run = null; renderQuiz(); break;
     case 'q-chart': {
