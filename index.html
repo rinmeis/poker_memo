@@ -383,7 +383,7 @@ textarea.body:focus{border-color:var(--gold)}
 .an-btns{display:flex;gap:8px;margin-top:10px}
 .an-btns .btn{flex:1;min-height:44px;padding:0 8px;font-size:13px}
 .an-hand{display:flex;align-items:center;gap:12px}
-.an-boardrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.an-boardrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .an-eq{height:16px;border-radius:8px;background:var(--blue);overflow:hidden;margin-top:6px}
 .an-eq i{display:block;height:100%;background:var(--gold)}
 .an-eqt{display:flex;justify-content:space-between;margin-top:6px;font-size:15px}
@@ -598,7 +598,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.4.0';
+const VERSION = 'ver.1.4.1';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -2790,7 +2790,7 @@ const anaCol = e => {   // 勝率 → 色（赤 → 黄 → 緑）
   const t = Math.max(0, Math.min(1, e)), c = t < .5 ? lerp(stops[0], stops[1], t * 2) : lerp(stops[1], stops[2], (t - .5) * 2);
   return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 };
-const anaSlotBtn = (g, i, lb, empty) => { const c = ANA[g][i]; return `<button class="slot" data-a="an-slot" data-g="${g}" aria-label="${lb}">${c ? cardEl(c, '') : '<span class="pc empty">＋</span>'}</button>`; };
+const anaSlotBtn = (g, i, lb, empty) => { const c = ANA[g][i]; return `<button class="slot" data-a="an-slot" data-g="${g}" aria-label="${lb}">${c ? cardEl(c, 'big') : '<span class="pc empty">＋</span>'}</button>`; };
 function anaCurveSvg(r){
   const W = 340, Ht = 170, L = 30, T = 8, B = 22, pw = W - L - 6, ph = Ht - T - B;
   const X = k => L + k / 100 * pw, Y = e => T + (1 - e) * ph;
@@ -2864,7 +2864,7 @@ function renderAna(){
   if (ANA.prog) h += `<p class="an-prog" id="an-prog">${esc(ANA.prog)}</p>`;
   if (r){
     const me = r.me, diff = r.eq.rangeH - .5, win = diff >= 0;
-    h += `<div class="an-card"><div class="an-boardrow">${r.bs.map(c => cardEl(c, 'sm')).join('')}</div><p class="an-note" style="margin:6px 0 0">${['','','','フロップ','ターン','リバー'][r.board.length]}｜${r.board.length > 3 ? '正確に計算' : r.exact ? '全部のカードの出方で計算' : `カードの出方を${r.runs}通り選んで推定（誤差は±2%ほど）`}</p>
+    h += `<div class="an-card"><div class="an-boardrow">${r.bs.map(c => cardEl(c, 'big')).join('')}</div><p class="an-note" style="margin:6px 0 0">${['','','','フロップ','ターン','リバー'][r.board.length]}｜${r.board.length > 3 ? '正確に計算' : r.exact ? '全部のカードの出方で計算' : `カードの出方を${r.runs}通り選んで推定（誤差は±2%ほど）`}</p>
       <h2 class="lb">レンジ全体の勝率</h2>
       <div class="an-eq"><i style="width:${r.eq.rangeH * 100}%"></i></div>
       <div class="an-eqt"><span><b class="gold">自分 ${anaPct(r.eq.rangeH)}</b></span><span><b class="blu">相手 ${anaPct(1 - r.eq.rangeH)}</b></span></div>
@@ -2873,7 +2873,7 @@ function renderAna(){
       <p class="an-note"><i class="dot h"></i>自分（左）　<i class="dot v"></i>相手（右）　｜強い手は、${r.strongH >= r.strongV ? '自分' : '相手'}の方が多いです</p></div>
     <div class="an-card"><h2 class="lb" style="margin-top:0">エクイティの分布</h2>
       ${anaCurveSvg(r)}<p class="an-note"><i class="dot h"></i>自分　<i class="dot v"></i>相手　｜横：レンジの弱い手（左）から強い手（右）へ並べた位置（数字は、下から何%の手か）、縦：その手の勝率。右上がりが急なほど、強い手と弱い手がはっきり分かれたレンジです</p>
-      ${me ? `<div class="an-note"><b>自分のハンド</b><span class="an-cards" style="display:flex;margin:4px 0">${r.hand.map(c => cardEl(aCardStr(c), 'sm')).join('')}</span>勝率 <b>${anaPct(me.eq)}</b>、レンジの上から <b>${anaPct(me.top, 0)}</b> の位置。${me.inRange ? '' : '（このハンドは、レンジに入っていない手です）'}<br>役：${A_MADE[me.cls.made]}${me.cls.draw >= 0 ? '＋' + A_DRAW[me.cls.draw] : ''}</div>` : ''}</div>
+      ${me ? `<div class="an-note"><b>自分のハンド</b><div class="row5" style="grid-template-columns:repeat(2,64px);justify-content:start;margin:6px 0">${r.hand.map(c => cardEl(aCardStr(c), 'big')).join('')}</div>勝率 <b>${anaPct(me.eq)}</b>、レンジの上から <b>${anaPct(me.top, 0)}</b> の位置。${me.inRange ? '' : '（このハンドは、レンジに入っていない手です）'}<br>役：${A_MADE[me.cls.made]}${me.cls.draw >= 0 ? '＋' + A_DRAW[me.cls.draw] : ''}</div>` : ''}</div>
     <div class="an-card"><h2 class="lb" style="margin-top:0">ハンド別エクイティ</h2>
       <div class="chips fit" style="padding-bottom:6px"><button class="chip${ANA.who === 'hero' ? ' on' : ''}" data-a="an-who" data-v="hero">自分のレンジ</button><button class="chip${ANA.who === 'vill' ? ' on' : ''}" data-a="an-who" data-v="vill">相手のレンジ</button></div>
       ${anaGridHtml(r)}<p class="an-note">数字は、相手のレンジに対する勝率（%）。緑が強く、赤が弱い手です。マスを押すと詳しく見られます</p></div>
