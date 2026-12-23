@@ -21,6 +21,7 @@
   --on-gold:#1a1405; --on-gold2:#4a3a10; --on-danger:#2a0a07; --ov:255,255,255; --gold-rgb:226,180,85;
   --body:#d8e0d9; --felt:#1B4A39; --felt2:#102a21; --ok:#6FCF97;
   --bar:var(--bg); --bar-text:var(--text); --bar-muted:var(--muted); --bar-danger:var(--danger); --rk-nl:var(--gold);
+  --vs:var(--blue); --vs-text:#6aa6ff;
   color-scheme:dark;
 }
 /* ---- テーマ（設定で切り替え。表のマスの色は共通） ---- */
@@ -39,11 +40,27 @@ html[data-theme="charcoal"]{
 html[data-theme="light"]{
   --bg:#F4F1E8; --panel:#FFFFFF; --panel2:#ECE7D8; --gold:#B7791F; --text:#1F2A24; --muted:#66766D; --line:rgba(31,42,36,.16); --danger:#C0392B;
   --on-gold:#FFFFFF; --on-gold2:#FDF3DC; --on-danger:#FFFFFF; --ov:31,42,36; --gold-rgb:183,121,31; --body:#3A4A41; --felt:#CFE3D6; --felt2:#E4EDE7;
-  --bar:var(--panel); --rk-nl:#7A4E0B;  --ok:#1E8A4C; color-scheme:light;
+  --bar:var(--panel); --rk-nl:#7A4E0B;  --ok:#1E8A4C; --sb:#1B3B2F; --vs-text:#1F6FD6; color-scheme:light;
+}
+html[data-theme="sky"]{
+  --bg:#EEF5FC; --panel:#FFFFFF; --panel2:#E0ECF8; --gold:#1D6FD1; --text:#14263D; --muted:#5A6E87; --line:rgba(20,38,61,.16); --danger:#C0392B;
+  --on-gold:#FFFFFF; --on-gold2:#E6F1FD; --on-danger:#FFFFFF; --ov:20,38,61; --gold-rgb:29,111,209; --body:#34465C; --felt:#C4DBF2; --felt2:#E2EEF9;
+  --bar:var(--panel); --rk-nl:#14508F; --ok:#1E8A4C; --sb:#14355E; --vs:#D9730D; --vs-text:#B45F06; color-scheme:light;
+}
+html[data-theme="sakura"]{
+  --bg:#FDF1F4; --panel:#FFFFFF; --panel2:#F8E2E8; --gold:#C2456F; --text:#3A1F29; --muted:#8A6470; --line:rgba(58,31,41,.16); --danger:#C0392B;
+  --on-gold:#FFFFFF; --on-gold2:#FDE8EE; --on-danger:#FFFFFF; --ov:58,31,41; --gold-rgb:194,69,111; --body:#573A44; --felt:#F3CBD7; --felt2:#F9E4EA;
+  --bar:var(--panel); --rk-nl:#8E2A4C; --ok:#1E8A4C; --sb:#5A2436; --vs-text:#1F6FD6; color-scheme:light;
+}
+html[data-theme="mono"]{
+  --bg:#FFFFFF; --panel:#F4F4F4; --panel2:#E8E8E8; --gold:#111111; --text:#111111; --muted:#666666; --line:rgba(17,17,17,.16); --danger:#C0392B;
+  --on-gold:#FFFFFF; --on-gold2:#DDDDDD; --on-danger:#FFFFFF; --ov:17,17,17; --gold-rgb:17,17,17; --body:#333333; --felt:#DDDDDD; --felt2:#EEEEEE;
+  --bar:var(--panel); --rk-nl:#333333; --ok:#1E8A4C; --sb:#222222; --vs-text:#1F6FD6; color-scheme:light;
 }
 /* ライトは帯もライト色。iPhoneの時計（白い文字）が読めるよう、いちばん上のステータスバーの部分だけ濃い緑 */
-html[data-theme="light"] .hd{background:linear-gradient(#1B3B2F,#1B3B2F) 0 0/100% env(safe-area-inset-top) no-repeat,var(--bar)}
-html[data-theme="light"] .ib:active{background:rgba(var(--ov),.1)}
+html[data-theme="light"] .hd,html[data-theme="sky"] .hd,html[data-theme="sakura"] .hd,html[data-theme="mono"] .hd{background:linear-gradient(var(--sb),var(--sb)) 0 0/100% env(safe-area-inset-top) no-repeat,var(--bar)}
+html[data-theme="light"] .ib:active,html[data-theme="sky"] .ib:active,html[data-theme="sakura"] .ib:active,html[data-theme="mono"] .ib:active{background:rgba(var(--ov),.1)}
+html[data-theme="light"] .an-bar .bb em,html[data-theme="sky"] .an-bar .bb em,html[data-theme="sakura"] .an-bar .bb em,html[data-theme="mono"] .an-bar .bb em{top:1px;line-height:16px;padding:0 3px;border-radius:3px;background:var(--panel);text-shadow:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
@@ -191,6 +208,8 @@ textarea.body:focus{border-color:var(--gold)}
 .rg div{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;border-radius:3px;background:rgba(var(--ov),.06);color:var(--muted);font-size:clamp(9px,2.8vw,12px);font-weight:700;overflow:hidden}
 .rg div span{font-weight:400;font-size:.85em}
 .rg div.sel{outline:2px solid var(--face);outline-offset:-2px;position:relative}
+/* 明るいテーマは白い枠が見えないので、黒の枠＋内側に白の二重にする（どの色のマスでも見える） */
+html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[data-theme="sakura"] .rg div.sel,html[data-theme="mono"] .rg div.sel{outline-color:#111;box-shadow:inset 0 0 0 4px #fff}
 .rinfo{min-height:44px;margin:10px 4px 0;font-size:14px;line-height:1.6}
 .rsum,.rdesc{margin:6px 4px 0;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
 .rc-tools{display:flex;gap:8px;margin-top:18px}
@@ -384,19 +403,19 @@ textarea.body:focus{border-color:var(--gold)}
 .an-btns .btn{flex:1;min-height:44px;padding:0 8px;font-size:13px}
 .an-hand{display:flex;align-items:center;gap:12px}
 .an-boardrow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.an-eq{height:16px;border-radius:8px;background:var(--blue);overflow:hidden;margin-top:6px}
+.an-eq{height:16px;border-radius:8px;background:var(--vs);overflow:hidden;margin-top:6px}
 .an-eq i{display:block;height:100%;background:var(--gold)}
 .an-eqt{display:flex;justify-content:space-between;margin-top:6px;font-size:15px}
-.an-eqt .gold{color:var(--gold)}.an-eqt .blu{color:#6aa6ff}
+.an-eqt .gold{color:var(--gold)}.an-eqt .blu{color:var(--vs-text)}
 .an-bar{margin:10px 0 0}
 .an-bar .l{display:block;font-size:13px;margin-bottom:3px}
 .an-bar .cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .an-bar .bb{position:relative;height:18px;background:rgba(var(--ov),.06);border-radius:4px;overflow:hidden}
 .an-bar .bb i{display:block;height:100%;border-radius:4px}
-.an-bar .bb i.h{background:var(--gold)}.an-bar .bb i.v{background:var(--blue)}
+.an-bar .bb i.h{background:var(--gold)}.an-bar .bb i.v{background:var(--vs)}
 .an-bar .bb em{position:absolute;right:6px;top:0;line-height:18px;font-size:11px;font-style:normal;color:var(--text);text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.dot.h{background:var(--gold)}.dot.v{background:var(--blue)}
+.dot.h{background:var(--gold)}.dot.v{background:var(--vs)}
 .an-g{display:grid;grid-template-columns:repeat(13,1fr);gap:1px}
 .an-c{aspect-ratio:1;padding:0;border-radius:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;min-width:0;border:1.5px solid transparent}
 .an-c b{font-size:7.5px;font-weight:700}
@@ -598,7 +617,7 @@ textarea.body:focus{border-color:var(--gold)}
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.4.1';
+const VERSION = 'ver.1.4.2';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -927,7 +946,10 @@ const THEMES = [
   {k:'midnight', n:'ミッドナイト', c:['#0C1424','#15233B','#7FB4FF'], bar:'#0C1424'},
   {k:'wine', n:'ワイン', c:['#2A0F16','#3B1822','#E7B565'], bar:'#2A0F16'},
   {k:'charcoal', n:'チャコール', c:['#161616','#232323','#E2B455'], bar:'#161616'},
-  {k:'light', n:'ライト', c:['#F4F1E8','#FFFFFF','#B7791F'], bar:'#1B3B2F'}
+  {k:'light', n:'ライト', c:['#F4F1E8','#FFFFFF','#B7791F'], bar:'#1B3B2F'},
+  {k:'sky', n:'スカイ', c:['#EEF5FC','#FFFFFF','#1D6FD1'], bar:'#14355E'},
+  {k:'sakura', n:'サクラ', c:['#FDF1F4','#FFFFFF','#C2456F'], bar:'#5A2436'},
+  {k:'mono', n:'モノクロ', c:['#FFFFFF','#F2F2F2','#111111'], bar:'#222222'}
 ];
 const THEME_KEY = 'pm_theme';
 function curTheme(){ let t = ''; try { t = localStorage.getItem(THEME_KEY) || ''; } catch(e) {} return THEMES.some(x => x.k === t) ? t : 'felt'; }
@@ -2800,7 +2822,7 @@ function anaCurveSvg(r){
   [[0, '弱い手', 'start'], [25, '25', 'middle'], [50, '50', 'middle'], [75, '75', 'middle'], [100, '強い手', 'end']].forEach(([k, t, an]) => { g += `<text x="${X(k)}" y="${Ht - 6}" text-anchor="${an}" font-size="9" fill="currentColor" fill-opacity=".6">${t}</text>`; });
   let mark = '';
   if (r.me && r.me.eq === r.me.eq){ const k = Math.max(0, Math.min(100, 100 - r.me.top * 100)); mark = `<circle cx="${X(k)}" cy="${Y(r.me.eq)}" r="5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2.5"/>`; }
-  return `<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="エクイティの分布のグラフ" style="color:var(--text);display:block">${g}<path d="${path(r.curveV)}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/><path d="${path(r.curveH)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>${mark}<text x="${L + pw / 2}" y="${Ht - 0}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6" style="display:none"></text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="エクイティの分布のグラフ" style="color:var(--text);display:block">${g}<path d="${path(r.curveV)}" fill="none" stroke="var(--vs)" stroke-width="2.5" stroke-linejoin="round"/><path d="${path(r.curveH)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>${mark}<text x="${L + pw / 2}" y="${Ht - 0}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6" style="display:none"></text></svg>`;
 }
 function anaGridHtml(r){
   const by = ANA.who === 'hero' ? r.byH : r.byV, sel = ANA.sel;
