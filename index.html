@@ -439,6 +439,12 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 .an-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .an-pills span{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 10px}
 .an-why{margin:8px 0 0;padding-left:1.2em;font-size:13px;line-height:1.8}
+.an-imp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an-step{margin:12px 0 6px;font-size:13px;font-weight:700}
+.an-ta{display:block;width:100%;min-height:150px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:16px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text}
+.an-ta:focus{border-color:var(--gold)}
+.an-imp-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
+.an-imp-err{margin:8px 0 0;padding-left:1.2em;color:var(--danger);font-size:13px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -633,7 +639,7 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.4.3';
+const VERSION = 'ver.1.4.4';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -2720,7 +2726,7 @@ async function aNextCards(board, H, V, onProgress){
 
 /* ---------- 分析（フロップ以降を、ポジション別のレンジで） ---------- */
 const ANA_KEY = 'pm_ana';
-const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong'};
+const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong', imp:null};
 let anaSheet = false, anaTimer = 0;
 try {
   const o = JSON.parse(localStorage.getItem(ANA_KEY) || '{}');
@@ -2900,20 +2906,38 @@ function anaNoteBody(r){
     ...p.why.map(w => '・' + w),
     '※ルールで決めた目安です（ソルバーの答えではありません）'].join('\n');
 }
+function anaVerdictHtml(r, c){
+  const bar = (label, v, cls) => `<div class="an-meter ${cls}">${label} <b>${anaPct(v)}</b><div class="t"><i style="width:${v === v ? Math.min(100, v * 100) : 0}%"></i></div></div>`;
+  return `<div class="v ${c.kind === 'ok' ? 'ok' : c.kind === 'ng' ? 'ng' : ''}">${c.word}</div>
+      ${bar('必要な勝率', c.need, 'need')}${bar('この手の勝率', c.have, '')}
+      <p class="an-note">${anaBB(c.bet)}BBのコールで、${anaBB(c.pot + c.bet * 2)}BBのポットを争います。${c.strong ? `想定は${r.board.length < 5 ? 'トップペア以上とドロー' : 'トップペア以上'}（相手のレンジの${anaPct(r.me.shareS, 0)}）。` : ''}この先のベットは考えない判定です</p>`;
+}
+function anaRefreshCall(){   // 金額を打ち直したとき、ボタンを作り直さずに判定だけを描き直す（作り直すと、次のタップが効かなくなる）
+  const r = ANA.res, box = $('#an-call');
+  if (!r || !r.me || !box){ renderAna(); return; }
+  const c = anaCall(r);
+  box.innerHTML = anaVerdictHtml(r, c);
+  const pot = $('#an-body input[data-i="pot"]'), bet = $('#an-body input[data-i="bet"]');
+  if (pot) pot.value = anaBB(c.pot);
+  if (bet) bet.value = anaBB(c.bet);
+  $('#an-body').querySelectorAll('[data-a="an-bet"]').forEach(x => x.classList.toggle('on', x.dataset.v === ANA.bet));
+  const save = $('#an-body [data-a="an-save"]');
+  if (save){
+    const saved = !!(r.saved && r.saved.body === anaNoteBody(r) && notes.some(n => n.id === r.saved.id));
+    save.disabled = saved; save.textContent = saved ? 'メモに保存しました' : 'このレビューをメモに保存';
+  }
+}
 function anaReviewHtml(r){
   if (!r.me) return `<div class="an-card"><p class="an-note" style="margin:0">自分のハンドを入れると、<b>コール判断</b>と<b>打ち方の目安</b>が出て、メモに保存できます</p></div>`;
   const c = anaCall(r), p = anaPlan(r), body = anaNoteBody(r);
   const saved = r.saved && r.saved.body === body && notes.some(n => n.id === r.saved.id);
-  const bar = (label, v, cls) => `<div class="an-meter ${cls}">${label} <b>${anaPct(v)}</b><div class="t"><i style="width:${v === v ? Math.min(100, v * 100) : 0}%"></i></div></div>`;
   return `<div class="an-card"><h2 class="lb" style="margin-top:0">コール判断</h2>
     <p class="an-sub" style="margin-top:0">相手がベットしてきたとき、コールできるか</p>
     <div class="an-money"><label>ポット<input class="an-num" data-i="pot" type="number" inputmode="decimal" min="0" step="0.5" value="${anaBB(c.pot)}">BB</label><label>相手のベット<input class="an-num" data-i="bet" type="number" inputmode="decimal" min="0" step="0.5" value="${anaBB(c.bet)}">BB</label></div>
     <div class="chips fit" style="padding-bottom:6px">${ANA_BETS.map(([k, l]) => `<button class="chip${ANA.bet === k ? ' on' : ''}" data-a="an-bet" data-v="${k}">${l}</button>`).join('')}</div>
     <p class="an-sub">相手がベットする手の想定</p>
     <div class="chips fit" style="padding-bottom:6px"><button class="chip${ANA.vr === 'all' ? ' on' : ''}" data-a="an-vr" data-v="all">レンジ全体</button><button class="chip${ANA.vr === 'strong' ? ' on' : ''}" data-a="an-vr" data-v="strong">${r.board.length < 5 ? '強い手とドロー' : '強い手'}</button></div>
-    <div class="an-verdict"><div class="v ${c.kind === 'ok' ? 'ok' : c.kind === 'ng' ? 'ng' : ''}">${c.word}</div>
-      ${bar('必要な勝率', c.need, 'need')}${bar('この手の勝率', c.have, '')}
-      <p class="an-note">${anaBB(c.bet)}BBのコールで、${anaBB(c.pot + c.bet * 2)}BBのポットを争います。${c.strong ? `想定は${r.board.length < 5 ? 'トップペア以上とドロー' : 'トップペア以上'}（相手のレンジの${anaPct(r.me.shareS, 0)}）。` : ''}この先のベットは考えない判定です</p></div></div>
+    <div class="an-verdict" id="an-call">${anaVerdictHtml(r, c)}</div></div>
   <div class="an-card"><h2 class="lb" style="margin-top:0">打ち方の目安</h2>
     <p class="an-sub" style="margin-top:0">${p.scene}</p>
     <span class="an-tag">${p.word}</span>
@@ -2932,6 +2956,143 @@ function anaSaveNote(){
   try { persist(); } catch(e) { notes = prev; toast('保存できませんでした（端末の保存容量・設定を確認してください）'); return; }
   r.saved = {id: note.id, body};
   renderAna(); toast('メモに保存しました');
+}
+
+// ---- スクショ・履歴の読み込み（AIアプリに指示文と画像を渡し、返ってきた定型文を貼る） ----
+const ANA_PROMPT = `このメッセージと一緒に送るポーカー（テキサスホールデム、6人以下の卓）のスクリーンショットまたはハンド履歴を読み取り、下の形式だけをコードブロックで出力してください。説明や感想は不要です。
+
+席=
+相手=
+オープン=
+手札=
+ボード=
+ポット=
+ベット=
+対象外=
+
+書き方
+・席は自分のポジション、相手は対戦している相手のポジションで、UTG, HJ, CO, BTN, SB, BB のどれか。ディーラーボタンの人がBTN、その左隣がSB、次がBB、以降時計回りにUTG, HJ, CO。6人未満の卓は、BTNの右隣から順にCO, HJ, UTG。
+・自分は、手札が表向きで見えているプレイヤー（スクリーンショットでは通常、画面の下）。
+・オープンは、フロップ前に最初にレイズした人のポジション。
+・手札とボードのカードは「ランク＋マーク」で書く。ランクは A K Q J T 9 8 7 6 5 4 3 2（10はT）、マークは s=スペード h=ハート d=ダイヤ c=クラブ。4色デッキでは、青はd、緑はc。例：手札=AhQc、ボード=Ks Th 4d
+・場面は、自分が最後に判断した（する）時点。ボードはその時点で出ているカード。
+・ポットは相手がベットする直前のポット、ベットは相手のベット額。どちらもBB単位の数字。ベットがなければ空欄。
+・対象外は、次のどれかなら理由を書く：フロップ前に3ベットがある／フロップを3人以上が見た／誰もレイズせず参加した（リンプ）。当てはまらなければ空欄。
+・読み取れない項目は推測せず「不明」と書く。
+・プレイヤー名や残高は書かない。`;
+
+const ANA_IMP_KEYS = {'席':'hero', '自分':'hero', '自分の席':'hero', '相手':'vill', '相手の席':'vill', 'オープン':'open', '手札':'hand', 'ハンド':'hand', 'ボード':'board', 'ポット':'pot', 'ベット':'bet', '対象外':'ng'};
+const anaBlank = v => !v || /^(不明|なし|無し|特になし|空欄|-+|ー+|―+)$/.test(v);
+function anaPos(v){
+  if (/UTG\s*\+/i.test(v)) return null;
+  const m = v.match(/UTG|BTN|BU\b|HJ|MP|CO|SB|BB|LJ/i);
+  if (!m) return null;
+  return ({BU:'BTN', MP:'HJ', LJ:'UTG'})[m[0].toUpperCase()] || m[0].toUpperCase();
+}
+function anaCards(v){   // 「A♥ Q♣」「AhQc」「10s」などを ['Ah','Qc'] にする。読めない文字が残れば null
+  const t = v.replace(/️/g, '').replace(/[♠♤]/g, 's').replace(/[♥♡]/g, 'h').replace(/[♦♢]/g, 'd').replace(/[♣♧]/g, 'c').replace(/10/g, 'T');
+  const found = t.match(/[AKQJT2-9][shdc]/gi) || [];
+  if (t.replace(/[AKQJT2-9][shdc]/gi, '').replace(/[\s,、・\/|\[\]()（）]/g, '')) return null;
+  return found.map(c => c[0].toUpperCase() + c[1].toLowerCase());
+}
+function anaParse(text){
+  const got = {};
+  String(text).normalize('NFKC').split(/\r?\n/).forEach(line => {
+    const m = line.replace(/[*`]/g, '').match(/^\s*(?:[-・]\s*)?([^=:]{1,8}?)\s*[=:]\s*(.*?)\s*$/);
+    const k = m && ANA_IMP_KEYS[m[1].trim()];
+    if (k) got[k] = m[2];
+  });
+  const err = [], note = [];
+  if (!Object.keys(got).length) return {err:['読み込める形の文字がありません。AIの返事をそのまま貼ってください'], note};
+  const hero = anaPos(got.hero || ''), vill = anaPos(got.vill || '');
+  if (!hero) err.push('自分の席（席=）が読み取れません');
+  if (!vill) err.push('相手の席（相手=）が読み取れません');
+  if (hero && hero === vill) err.push('自分と相手が同じ席になっています');
+  let open = null;
+  const ov = got.open || '';
+  if (/自分/.test(ov)) open = 'hero'; else if (/相手/.test(ov)) open = 'vill';
+  else { const o = anaPos(ov); if (o) open = o === hero ? 'hero' : o === vill ? 'vill' : 'other'; }
+  if (hero && vill && hero !== vill){
+    const early = POS6.indexOf(hero) < POS6.indexOf(vill) ? 'hero' : 'vill';
+    if (open === 'other') err.push('オープンした人が、自分でも相手でもありません（分析は1対1だけです）');
+    else if (!open){ open = early; note.push('オープンした人が分からないので、席の順で決めました'); }
+    else if (open !== early) err.push('後に動く席がオープンして、先の席がコールした形は分析できません');
+  }
+  const cards = (key, name) => {
+    if (anaBlank(got[key])) return [];
+    const c = anaCards(got[key]);
+    if (!c) err.push(`${name}のカードが読めません：${got[key]}`);
+    return c || [];
+  };
+  const hand = cards('hand', '手札'), board = cards('board', 'ボード');
+  if (hand.length === 1 || hand.length > 2) err.push('手札は2枚で書いてください（分からなければ空欄）');
+  if (!err.some(e => e.startsWith('ボードのカード')) && (board.length < 3 || board.length > 5)) err.push('ボードは3〜5枚が必要です（フロップ以降の分析です）');
+  const all = hand.concat(board);
+  if (new Set(all).size !== all.length) err.push('同じカードが2回出ています（読み間違いの可能性があります）');
+  const num = (key, name) => {
+    if (anaBlank(got[key])) return null;
+    const x = parseFloat(got[key].replace(/,/g, '').replace(/^[^\d.]+/, ''));
+    if (x > 0 && x < 100000){ if (/[$¥€]/.test(got[key])) note.push(`${name}が金額（BB以外）で書かれているようです。確認してください`); return x; }
+    if (x !== 0) note.push(`${name}は読めないので、入れていません`);
+    return null;
+  };
+  const pot = num('pot', 'ポット'), bet = num('bet', 'ベット');
+  const ng = anaBlank(got.ng) || /^(いいえ|該当なし|当てはまらない)$/.test(got.ng) ? '' : got.ng;
+  return {err, note, hero, vill, open, hand: hand.length === 2 ? hand : [], board, pot, bet, ng};
+}
+function anaImportHtml(){
+  const im = ANA.imp;
+  if (!im) return `<button class="btn ghost" data-a="an-imp" style="width:100%;margin:0 0 12px">スクショ・履歴から読み込む</button>`;
+  let h = `<div class="an-card" id="an-imp"><div class="an-imp-h"><h2 class="lb" style="margin:0">スクショ・履歴から読み込む</h2><button class="chip sm" data-a="an-imp">閉じる</button></div>
+    <p class="an-step">1．指示文をコピーする</p>
+    <button class="btn ghost" data-a="an-copy" style="width:100%">AIへの指示文をコピー</button>
+    ${im.manual ? `<p class="an-note">自動でコピーできなかったので、下の文を長押しして全部コピーしてください</p><textarea class="an-ta" readonly>${esc(ANA_PROMPT)}</textarea>` : ''}
+    <p class="an-step">2．AIアプリに、指示文とスクショ（または履歴）を送る</p>
+    <p class="an-note" style="margin:0">相手の名前や残高は、切り取ってから送るのがおすすめです。プレイ中ではなく、あとの振り返りに使ってください</p>
+    <p class="an-step">3．AIの返事を貼る</p>
+    <textarea class="an-ta" data-i="imp" placeholder="AIの返事をここに貼る">${esc(im.text)}</textarea>
+    <div class="an-btns"><button class="btn ghost" data-a="an-paste">貼り付け</button><button class="btn primary" data-a="an-parse">読み取る</button></div>`;
+  const r = im.res;
+  if (r){
+    if (r.err.length) h += `<ul class="an-imp-err">${r.err.map(e => `<li>${esc(e)}</li>`).join('')}</ul><p class="an-note">上の欄を直して、もう一度「読み取る」を押してください</p>`;
+    else {
+      const op = r.open === 'hero' ? r.hero : r.vill, cl = r.open === 'hero' ? r.vill : r.hero;
+      h += `<div class="an-verdict" style="margin-top:12px"><p class="an-note" style="margin:0">読み取った内容（カードの<b>マーク</b>が合っているか確認してください）</p>
+        <p class="an-note">自分 <b>${r.hero}</b>／相手 <b>${r.vill}</b>（${op}がオープン → ${cl}がコール）</p>
+        <p class="an-note">ボード</p><div class="an-imp-cards">${r.board.map(c => cardEl(c, 'big')).join('')}</div>
+        <p class="an-note">手札${r.hand.length ? '' : '：なし'}</p>${r.hand.length ? `<div class="an-imp-cards">${r.hand.map(c => cardEl(c, 'big')).join('')}</div>` : ''}
+        <p class="an-note">ポット ${r.pot ? anaBB(r.pot) + 'BB' : '自動'}／相手のベット ${r.bet ? anaBB(r.bet) + 'BB' : 'なし'}</p>
+        ${r.ng ? `<p class="an-warn" style="margin:8px 0 0">分析の対象外の場面です：${esc(r.ng)}。読み込むと「1対1のオープン→コール」として計算するので、結果は参考になりません</p>` : ''}
+        ${r.note.map(n => `<p class="an-note">※${esc(n)}</p>`).join('')}
+        <button class="btn primary" data-a="an-apply" style="width:100%;margin-top:10px">この内容で分析する</button></div>`;
+    }
+  }
+  return h + '</div>';
+}
+async function anaCopyPrompt(){
+  try { await navigator.clipboard.writeText(ANA_PROMPT); toast('指示文をコピーしました'); }
+  catch(e){ if (ANA.imp){ ANA.imp.manual = true; renderAna(); } }
+}
+async function anaPaste(){
+  try {
+    const t = await navigator.clipboard.readText();
+    if (ANA.imp && t){ ANA.imp.text = t; ANA.imp.res = anaParse(t); renderAna(); }
+    else toast('コピーされた文字がありません');
+  } catch(e){ toast('欄を長押しして「ペースト」してください'); }
+}
+function anaApply(){
+  if (ANA.imp && !ANA.imp.res){ ANA.imp.res = anaParse(ANA.imp.text); renderAna(); toast('欄が変わったので、読み取り直しました。内容を確認してください'); return; }
+  const r = ANA.imp && ANA.imp.res;
+  if (!r || r.err.length) return;
+  anaMoneyReset();
+  ANA.hero = r.hero; ANA.vill = r.vill; ANA.open = r.open;
+  ANA.board = r.board.concat(Array(5 - r.board.length).fill(null));
+  ANA.hand = r.hand.length ? r.hand.slice() : [null, null];
+  if (r.pot) ANA.pot = r.pot;
+  if (r.bet){ ANA.betBB = r.bet; ANA.bet = 'c'; }
+  ANA.imp = null; ANA.sel = null;
+  anaSave(); anaRun();
+  $('#an-body').scrollTop = 0;
 }
 
 // ---- 表示 ----
@@ -2995,7 +3156,7 @@ function renderAna(){
   $('#nav-ana').innerHTML = navHtml('ana');
   const seats = (cur, a) => POS6.map(p => `<button class="chip${p === cur ? ' on' : ''}" data-a="${a}" data-v="${p}">${p}</button>`).join('');
   const heroOpens = ANA.open === 'hero', op = heroOpens ? ANA.hero : ANA.vill, cl = heroOpens ? ANA.vill : ANA.hero;
-  let h = `<div class="an-card"><h2 class="lb" style="margin-top:0">自分の席</h2><div class="chips fit">${seats(ANA.hero, 'an-hero')}</div>
+  let h = anaImportHtml() + `<div class="an-card"><h2 class="lb" style="margin-top:0">自分の席</h2><div class="chips fit">${seats(ANA.hero, 'an-hero')}</div>
     <h2 class="lb" style="margin-top:2px">相手の席</h2><div class="chips fit">${seats(ANA.vill, 'an-vill')}</div>
     <div class="an-line"><span>ライン：<b>${esc(op)}がオープン → ${esc(cl)}がコール</b>（自分は${heroOpens ? 'オープンした側' : 'コールした側'}）</span><button class="chip sm" data-a="an-swap">入れ替える</button></div>
     <div class="chips fit" style="padding-bottom:4px">${Object.keys(RAKE).map(k => `<button class="chip${ANA.rake === k ? ' on' : ''}" data-a="an-rake" data-v="${k}">${RAKE[k]}</button>`).join('')}</div>`;
@@ -3088,6 +3249,11 @@ function anaClick(a, el, v){
     case 'an-bet': ANA.bet = v; ANA.betBB = null; anaSave(); renderAna(); return true;
     case 'an-vr': ANA.vr = v; anaSave(); renderAna(); return true;
     case 'an-save': anaSaveNote(); return true;
+    case 'an-imp': ANA.imp = ANA.imp ? null : {text:'', res:null, manual:false}; renderAna(); return true;
+    case 'an-copy': anaCopyPrompt(); return true;
+    case 'an-paste': anaPaste(); return true;
+    case 'an-parse': if (ANA.imp){ ANA.imp.res = anaParse(ANA.imp.text); renderAna(); } return true;
+    case 'an-apply': anaApply(); return true;
     case 'an-who': ANA.who = v; ANA.sel = null; renderAna(); return true;
     case 'an-cell': ANA.sel = ANA.sel === v ? null : v; renderAna(); return true;
   }
@@ -3097,11 +3263,12 @@ function anaClick(a, el, v){
 // 分析の金額入力（打っている間は値を覚えるだけ。確定したら判定を描き直す）
 $('#an-body').addEventListener('input', e => {
   const k = e.target.dataset.i; if (!k) return;
+  if (k === 'imp'){ if (ANA.imp){ ANA.imp.text = e.target.value; ANA.imp.res = null; } return; }
   const x = parseFloat(e.target.value), ok = x > 0 && x < 100000;
   if (k === 'pot') ANA.pot = ok ? x : null;
   else if (ok){ ANA.betBB = x; ANA.bet = 'c'; }
 });
-$('#an-body').addEventListener('change', e => { if (e.target.dataset.i) renderAna(); });
+$('#an-body').addEventListener('change', e => { const k = e.target.dataset.i; if (k && k !== 'imp') anaRefreshCall(); });
 $('#hd-ver').textContent = VERSION;
 window.addEventListener('resize', () => { if (screen === 'cards') fitCards(); if (screen !== 'edit') markNoteOverflow(); });
 show('list');
