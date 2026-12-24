@@ -1,6 +1,6 @@
 // オフライン動作用：本体ファイルをキャッシュし、開くたびに裏で最新版を取りに行く
 // index.html などを変更したら VERSION を上げる
-const VERSION = 'pm-v46';
+const VERSION = 'pm-v47';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/inter-700.woff2', './fonts/orbitron-700.woff2', './fonts/spacemono-700.woff2', './fonts/jost-700.woff2'];
 
 self.addEventListener('install', e => {
