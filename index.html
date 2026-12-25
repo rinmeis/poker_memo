@@ -443,6 +443,18 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 .an-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .an-pills span{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 10px}
 .an-why{margin:8px 0 0;padding-left:1.2em;font-size:13px;line-height:1.8}
+.an-adj{width:100%;margin-top:10px}
+.an-adjbox{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+.an-og{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:1px;margin:8px 0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.an-og div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:3px;overflow:hidden;font-size:clamp(8px,2.6vw,11px);font-weight:700;color:var(--muted);background:rgba(var(--ov),.06)}
+.an-og div.in{color:var(--text)}
+.an-og div.add{color:var(--on-gold)}
+.an-og div.add.part{color:var(--text)}
+.an-og div.del{outline:1px dashed var(--danger);outline-offset:-1px;text-decoration:line-through}
+.an-key{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin:0 0 4px}
+.an-key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;background:rgba(var(--ov),.24)}
+.an-key i.add{background:var(--gold)}
+.an-key i.del{background:none;outline:1px dashed var(--danger);outline-offset:-1px}
 .slot.an-off{opacity:.3}
 .an-curve{display:block;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .an-range{display:block;width:100%;min-height:44px;margin:0;padding:0;background:transparent;border:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--gold)}
@@ -652,7 +664,7 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.4.7';
+const VERSION = 'ver.1.4.8';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -761,7 +773,7 @@ function anaNoteScene(n){   // レビューのメモの本文から、同じ場�
   const hand = n.hand.every(c => c && c !== 'X') ? n.hand.slice() : [null,null];
   const money = n.body.match(/ポット([\d.]+)BB、ベット([\d.]+)BB/);
   return {hero:m[1], vill:m[2], open: m[3] === m[1] ? 'hero' : 'vill', rake: m[4] === 'GGR&G' ? 'nl10' : 'nr', board, hand,
-    pot: money ? +money[1] : null, bet: money ? +money[2] : null};
+    pot: money ? +money[1] : null, bet: money ? +money[2] : null, ...anaOvParse(n.body)};
 }
 function noteHtml(n){
   const h = n.hand.filter(Boolean).map(c => cardEl(c)).join('');
@@ -1051,7 +1063,7 @@ function bkDue(){   // 書き出していないデータがあって日がたっ
   if (!notes.length) return 0;
   const now = Date.now(), last = bkTime(BK_LAST), snooze = bkTime(BK_SNOOZE);
   if (snooze && now - snooze < 7 * DAY_MS) return 0;
-  if (last && ![...notes, ...RC].some(x => Date.parse(x.updatedAt) > last)) return 0;
+  if (last && ![...notes, ...RC, ...OPPS].some(x => Date.parse(x.updatedAt) > last)) return 0;
   const from = last || Math.min(...notes.map(n => Date.parse(n.createdAt) || now));
   const days = Math.floor((now - from) / DAY_MS);
   return days >= BK_DAYS ? days : 0;
@@ -1079,7 +1091,7 @@ function openMenu(){
 }
 async function exportJson(){
   const data = JSON.stringify({app:'poker_memo', version:4, exportedAt:isoNow(), notes, ranges:RC,
-    extras:{theme:curTheme(), cardTheme:cardThemeCur(), rangeView:labelMode, quiz:{cfg:QZ.cfg, miss:QZ.miss}, build:BSTAT, ana:anaSettings()}}, null, 2);
+    extras:{theme:curTheme(), cardTheme:cardThemeCur(), rangeView:labelMode, quiz:{cfg:QZ.cfg, miss:QZ.miss}, build:BSTAT, ana:anaSettings(), opp:OPPS}}, null, 2);
   const d = new Date(), p = n => String(n).padStart(2,'0');
   const name = `poker_memo_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`;
   const file = new File([data], name, {type:'application/json'});
@@ -1116,9 +1128,11 @@ async function importJson(file){
     const setN = (th && th !== curTheme()) || (ct && ct !== cardThemeCur()) || (rv && rv !== labelMode) || (hasCfg && JSON.stringify(qz.cfg) !== JSON.stringify(QZ.cfg)) ? 1 : 0;
     const an = ex.ana && typeof ex.ana === 'object' ? ex.ana : null;
     const anaN = an && ['hero','vill','open','rake','q','bet','vr'].some(k => typeof an[k] === 'string' && an[k] !== anaSettings()[k]) ? 1 : 0;
-    xp = {th, ct, rv, qz: hasCfg ? qz : null, miss, build, missN, buildN, setN: setN || anaN, ana: anaN ? an : null};
+    const opps = new Map(OPPS.map(o => [o.id, o])); let oppN = 0;
+    oppClean(ex.opp).forEach(o => { const cur = opps.get(o.id); if (!cur || Date.parse(o.updatedAt) > Date.parse(cur.updatedAt)){ opps.set(o.id, o); oppN++; } });
+    xp = {th, ct, rv, qz: hasCfg ? qz : null, miss, build, missN, buildN, setN: setN || anaN, ana: anaN ? an : null, oppN, opps: [...opps.values()]};
   }
-  const xChanged = xp && (xp.missN || xp.buildN || xp.setN);
+  const xChanged = xp && (xp.missN || xp.buildN || xp.setN || xp.oppN);
   if (!inc.length && !rinc.length && !xp){ toast('読み込めるメモ・レンジ表が見つかりませんでした'); return; }
   const merge = (cur, list) => {
     const map = new Map(cur.map(n => [n.id, n]));
@@ -1137,6 +1151,7 @@ async function importJson(file){
   if (r.add || r.upd) lines.push(`レンジ表：新規${r.add}件・更新${r.upd}件`);
   if (xp && xp.missN) lines.push(`苦手の記録：${xp.missN}手`);
   if (xp && xp.buildN) lines.push(`練習の成績：${xp.buildN}件`);
+  if (xp && xp.oppN) lines.push(`保存した相手のレンジ：${xp.oppN}件`);
   if (xp && xp.setN) lines.push('テーマ色・表示・レンジテスト・分析の設定（書き出した時のものに変わります）');
   if (!(await ask({msg:`${lines.join('\n')}\nを取り込みます。今あるデータは消えません。`, ok:'取り込む'}))) return;
   const prev = notes, prevR = RC; notes = m.all; RC = r.all;
@@ -1149,6 +1164,7 @@ async function importJson(file){
       if (xp.qz) QZ.cfg = xp.qz.cfg;
       QZ.miss = xp.miss; qSave();
       BSTAT = xp.build; localStorage.setItem(BKEY, JSON.stringify(BSTAT));
+      if (xp.oppN){ OPPS = xp.opps; oppSave(); }
       if (xp.ana){ anaApplySettings(xp.ana); anaMoneyReset(); ANA.res = null; anaSave(); }
     } catch(e) { toast('メモ・レンジ表は取り込みましたが、設定などは保存できませんでした'); }
   }
@@ -2781,12 +2797,13 @@ async function aNextCards(board, H, V, onProgress){
 
 /* ---------- 分析（フロップ以降を、ポジション別のレンジで） ---------- */
 const ANA_KEY = 'pm_ana';
-const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong', imp:null, upto:null, moneyBy:{}, pct:null};
+const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong', imp:null, upto:null, moneyBy:{}, pct:null, ov:{}, ovName:'', edit:null};
 let anaSheet = false, anaTimer = 0;
 try {
   const o = JSON.parse(localStorage.getItem(ANA_KEY) || '{}');
   anaApplySettings(o);
   anaRestoreCards(o);
+  ANA.ov = ovClean(o.ov); ANA.ovName = typeof o.ovName === 'string' ? o.ovName : '';
 } catch(e) {}
 function anaApplySettings(o){
   if (POS6.includes(o.hero)) ANA.hero = o.hero;
@@ -2805,7 +2822,7 @@ function anaRestoreCards(o){   // 前に入れたボードと手札を戻す
   ANA.upto = (o.upto === 3 || o.upto === 4) && o.upto < b.length ? o.upto : null;
 }
 const anaSettings = () => ({hero:ANA.hero, vill:ANA.vill, open:ANA.open, rake:ANA.rake, q:ANA.q, bet:ANA.bet === 'c' ? '50' : ANA.bet, vr:ANA.vr});
-function anaSave(){ try { localStorage.setItem(ANA_KEY, JSON.stringify(Object.assign(anaSettings(), {board:ANA.board, hand:ANA.hand, upto:ANA.upto}))); } catch(e) {} }
+function anaSave(){ try { localStorage.setItem(ANA_KEY, JSON.stringify(Object.assign(anaSettings(), {board:ANA.board, hand:ANA.hand, upto:ANA.upto, ov:ANA.ov, ovName:ANA.ovName}))); } catch(e) {} }
 
 // ---- レンジを表から作る ----
 const ANA_SC = {UTG:'rutg', HJ:'rhj', CO:'rco', BTN:'rbtn', SB:'rsb'};
@@ -2838,7 +2855,113 @@ function anaRanges(){
   const mo = anaMixOpen(op, ANA.rake), mc = anaMixCall(cl, op, ANA.rake);
   if (!mo) return {err:`${op}のオープンの表（${RAKE[ANA.rake]}）がありません`};
   if (!mc) return {err:`${cl}が${op}のオープンにコールする表（${RAKE[ANA.rake]}）がありません。ノーレーキに切り替えるか、先にレンジ表を足してください`};
-  return {op, cl, heroPos: ANA.hero, villPos: ANA.vill, rake: ANA.rake, hero: heroOpens ? mo : mc, vill: heroOpens ? mc : mo};
+  return {op, cl, heroPos: ANA.hero, villPos: ANA.vill, rake: ANA.rake, hero: heroOpens ? mo : mc, vill: anaApplyOv(heroOpens ? mc : mo)};
+}
+// ---- 相手のレンジの調整（相手の癖に合わせて手を足す・外す） ----
+// ANA.ov = {手: その手を持っている割合%}。表と違うマスだけを持つ
+const OPP_KEY = 'pm_opp';
+function ovClean(o){
+  const r = {};
+  if (o && typeof o === 'object') Object.keys(o).forEach(h => { const v = Math.round(+o[h]); if (HANDS.has(h) && v >= 0 && v <= 100) r[h] = v; });
+  return r;
+}
+function oppClean(a){
+  return (Array.isArray(a) ? a : []).filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim())
+    .map(x => ({id: x.id, name: x.name.trim().slice(0, 20), ov: ovClean(x.ov), updatedAt: typeof x.updatedAt === 'string' ? x.updatedAt : isoNow()}));
+}
+let OPPS = [];
+try { OPPS = oppClean(JSON.parse(localStorage.getItem(OPP_KEY) || '[]')); } catch(e) {}
+function oppSave(){ try { localStorage.setItem(OPP_KEY, JSON.stringify(OPPS)); return true; } catch(e) { toast('保存できませんでした'); return false; } }
+function anaApplyOv(base){
+  const keys = Object.keys(ANA.ov);
+  if (!keys.length) return base;
+  const mix = Object.assign({}, base.mix);
+  keys.forEach(h => { if (ANA.ov[h] > 0) mix[h] = ANA.ov[h] / 100; else delete mix[h]; });
+  let n = 0; Object.keys(mix).forEach(h => n += combosOf(h) * mix[h]);
+  return {mix, n, pct: n / 1326, label: base.label + '（調整あり）', base};
+}
+const anaBaseOf = v => v.base || v;
+const anaBasePct = (base, h) => Math.round((base.mix[h] || 0) * 100);
+function anaSetOv(base, h, v){   // 表と同じ値なら、調整から外す
+  if (v === null || v === anaBasePct(base, h)) delete ANA.ov[h]; else ANA.ov[h] = v;
+}
+function anaRaiseOv(base, mix){   // mix の手を、今より多いときだけ足す
+  Object.keys(mix).forEach(h => {
+    const cur = h in ANA.ov ? ANA.ov[h] : anaBasePct(base, h), v = Math.min(100, Math.round(mix[h] * 100));
+    if (v > cur) anaSetOv(base, h, v);
+  });
+}
+function anaMix3b(cl, op, rake){   // cl の席が op のオープンに 3BET する手
+  const sc = ANA_SC[op], ent = sc && QRESP[sc].heroes[cl], ch = ent && qChart(ent[0], rake);
+  const mix = {};
+  if (ch) HANDS.forEach(h => { const r = anaSum(cellMix(ch, h), ['r']); if (r > 0) mix[h] = r / 100; });
+  return mix;
+}
+function anaCellLook(base, h){
+  const b = anaBasePct(base, h), has = h in ANA.ov, v = has ? ANA.ov[h] : b;
+  const off = 'rgba(var(--ov),.06)', kind = has && v > b ? 'add' : has && v < b ? 'del' : v > 0 ? 'in' : '';
+  const col = kind === 'add' ? 'var(--gold)' : 'rgba(var(--ov),.24)';
+  return {cls: kind + (kind === 'add' && v < 100 ? ' part' : ''), bg: v > 0 ? `linear-gradient(90deg,${col} ${v}%,${off} ${v}%)` : off};
+}
+function anaOvSummary(rg){
+  const base = anaBaseOf(rg.vill), now = anaApplyOv(base), d = now.pct - base.pct;
+  let up = 0, down = 0;
+  Object.keys(ANA.ov).forEach(h => { if (ANA.ov[h] > anaBasePct(base, h)) up++; else down++; });
+  return up || down ? `調整後 <b>${anaPct(now.pct)}</b>（表は${anaPct(base.pct)}、${d >= 0 ? '+' : '−'}${anaPct(Math.abs(d))}）・足した手 <b>${up}</b>・減らした手 <b>${down}</b>` : `表のまま <b>${anaPct(base.pct)}</b>`;
+}
+function anaAdjHtml(rg){
+  if (rg.err) return '';
+  const changed = Object.keys(ANA.ov).length > 0, name = ANA.ovName ? `「${esc(ANA.ovName)}」` : '';
+  if (!ANA.edit) return (changed ? `<p class="an-note">相手のレンジを調整中${name}：${anaOvSummary(rg)}　<button class="chip sm" data-a="an-ovclear">解除</button></p>` : '')
+    + `<button class="btn ghost an-adj" data-a="an-edit">相手のレンジを調整する ›</button>`
+    + (!changed && OPPS.length ? `<div class="chips fit" style="padding:6px 0 0">${OPPS.map(o => `<button class="chip sm" data-a="an-opp" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div>` : '');
+  const base = anaBaseOf(rg.vill);
+  let g = '';
+  for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++){ const h = handName(i, j), l = anaCellLook(base, h); g += `<div data-o="${h}" class="${l.cls}" style="background:${l.bg}">${h}</div>`; }
+  const brushes = [['100','足す'], ['50','半分(50%)'], ['0','外す'], ['x','表に戻す']];
+  const villOpens = ANA.open === 'vill';
+  const wider = villOpens ? POS6.filter((q, i) => q !== 'BB' && i > POS6.indexOf(rg.villPos)) : [];
+  const quick = villOpens
+    ? (wider.length ? `<p class="an-sub">別の席の広さまで足す</p><div class="chips fit" style="padding-bottom:4px">${wider.map(q => `<button class="chip" data-a="an-widen" data-v="${q}">${q}並み</button>`).join('')}</div>` : '')
+    : `<div class="chips fit" style="padding:6px 0 4px"><button class="chip" data-a="an-add3b">3ベットする手も足す（3ベットしない相手）</button></div>`;
+  return `<div class="an-adjbox"><p class="an-sub">塗り方を選んで、マスを押すかなぞります</p>
+    <div class="chips fit" style="padding-bottom:4px">${brushes.map(([k, l]) => `<button class="chip${ANA.edit.brush === k ? ' on' : ''}" data-a="an-brush" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="an-og" id="an-og">${g}</div>
+    <div class="an-key"><span><i></i>表のレンジ</span><span><i class="add"></i>足した手</span><span><i class="del"></i>減らした手</span></div>
+    <p class="an-note" id="an-ovsum" style="margin-top:4px">${anaOvSummary(rg)}</p>${quick}
+    ${OPPS.length ? `<p class="an-sub">保存した相手</p><div class="chips fit" style="padding-bottom:4px">${OPPS.map(o => `<button class="chip${ANA.ovName === o.name ? ' on' : ''}" data-a="an-opp" data-v="${esc(o.id)}">${esc(o.name)}</button>`).join('')}</div>${OPPS.some(o => o.name === ANA.ovName) ? `<button class="chip sm" data-a="an-oppdel">「${esc(ANA.ovName)}」を削除</button>` : ''}` : ''}
+    <div class="an-row2" style="display:flex;gap:8px;margin-top:10px"><button class="btn ghost" data-a="an-oppsave" style="flex:1;padding:0 8px"${changed ? '' : ' disabled'}>名前で保存</button><button class="btn ghost" data-a="an-ovclear" style="flex:1;padding:0 8px"${changed ? '' : ' disabled'}>すべて解除</button></div>
+    <button class="btn primary an-adj" data-a="an-edit">閉じて分析する</button></div>`;
+}
+function anaStale(){   // レンジを変えたら、前の結果は消す
+  ANA.run++; ANA.res = null; ANA.prog = '';
+  ANA.msg = anaBoardStr().length >= 3 ? '相手のレンジを変えました。「分析する」を押すと反映します' : '';
+  renderAna();
+}
+let anaStroke = null;
+function anaPaintCell(el){
+  const h = el.dataset.o, base = anaStroke.base, b = ANA.edit.brush;
+  anaSetOv(base, h, b === 'x' ? null : +b);
+  const l = anaCellLook(base, h);
+  el.className = l.cls; el.style.background = l.bg;
+  $('#an-ovsum').innerHTML = anaOvSummary({vill: base});
+}
+function anaStrokeEnd(){ if (anaStroke){ anaStroke = null; anaStale(); } }
+async function anaOppSave(){
+  const name = await ask({msg:'この調整に名前を付けて保存します（例：よく参加する人）', ok:'保存', input: ANA.ovName});
+  if (name === null) return;
+  const nm = name.trim().slice(0, 20);
+  if (!nm){ toast('名前を入れてください'); return; }
+  const prev = OPPS.slice(), same = OPPS.find(o => o.name === nm);
+  const item = {id: same ? same.id : uuid(), name: nm, ov: Object.assign({}, ANA.ov), updatedAt: isoNow()};
+  OPPS = same ? OPPS.map(o => o === same ? item : o) : OPPS.concat([item]);
+  if (!oppSave()){ OPPS = prev; return; }
+  ANA.ovName = nm; renderAna(); toast('保存しました');
+}
+async function anaOppDelete(){
+  const o = OPPS.find(x => x.name === ANA.ovName);
+  if (!o || !(await ask({msg:`保存した「${o.name}」を削除しますか？`, ok:'削除する', danger:true}))) return;
+  OPPS = OPPS.filter(x => x !== o); oppSave(); ANA.ovName = ''; renderAna(); toast('削除しました');
 }
 const anaBoardFull = () => { const o = []; for (const c of ANA.board){ if (!c) break; o.push(c); } return o; };
 const anaBoardStr = () => { const o = anaBoardFull(); return ANA.upto ? o.slice(0, ANA.upto) : o; };   // 分析に使うボード（フロップ・ターンまでに切れる）
@@ -2971,6 +3094,7 @@ function anaNoteBody(r){
   const c = anaCall(r), p = anaPlan(r), me = r.me, g = r.rg;
   return [`【レビュー】${p.word}／${c.word}`,
     `自分 ${g.heroPos}／相手 ${g.villPos}（${g.op}がオープン→${g.cl}がコール、${RAKE[g.rake]}）`,
+    ...(Object.keys(ANA.ov).length ? [`相手の調整${ANA.ovName ? '［' + ANA.ovName + '］' : ''}：${anaOvText(ANA.ov)}`] : []),
     `勝率 ${anaPct(me.eq)}（相手のレンジ全体に対して）、レンジの上から${anaPct(me.top, 0)}${me.inRange ? '' : '（レンジに入っていない手）'}`,
     `役：${A_MADE[me.cls.made]}${p.draw >= 0 ? '＋' + A_DRAW[p.draw] : ''}`,
     '',
@@ -3022,6 +3146,12 @@ function anaReviewHtml(r){
     <p class="an-note">ルールで決めた目安です。ソルバーの答えではありません</p>
     <button class="btn primary" data-a="an-save" style="width:100%;margin-top:10px"${saved ? ' disabled' : ''}>${saved ? 'メモに保存しました' : 'このレビューをメモに保存'}</button></div>`;
 }
+const anaOvText = ov => Object.keys(ov).map(h => ov[h] === 100 ? '+' + h : ov[h] === 0 ? '-' + h : `${h}(${ov[h]})`).join(' ');
+function anaOvParse(body){
+  const m = body.match(/^相手の調整(?:［(.*?)］)?：(.+)$/m), ov = {};
+  if (m) m[2].split(/\s+/).forEach(t => { const x = t.match(/^([+\-]?)([AKQJT2-9]{2}[so]?)(?:\((\d+)\))?$/); if (x) ov[x[2]] = x[3] !== undefined ? +x[3] : x[1] === '-' ? 0 : 100; });
+  return {ov: ovClean(ov), ovName: m && m[1] || ''};
+}
 function anaIsSaved(r, body){   // 同じ内容（本文・ボード・手札）のメモがもうあるか
   const hand = r.hand.map(aCardStr).join(), board = r.bs.join();
   return notes.some(n => n.body === body && n.board.filter(Boolean).join() === board && n.hand.join() === hand);
@@ -3044,7 +3174,14 @@ function anaOpenNote(id){
   ANA.hero = sc.hero; ANA.vill = sc.vill; ANA.open = sc.open; ANA.rake = sc.rake;
   ANA.board = sc.board.concat([null,null,null,null,null]).slice(0, 5);
   ANA.hand = sc.hand;
-  if (sc.pot > 0 && sc.bet > 0){ ANA.pot = sc.pot; ANA.betBB = sc.bet; ANA.bet = 'c'; }
+  ANA.ov = sc.ov; ANA.ovName = sc.ovName; ANA.edit = null;
+  if (sc.pot > 0 && sc.bet > 0){
+    // メモの金額は小数1桁に丸めてあるので、自動の値と同じなら自動のままにする
+    const rg = anaRanges(), auto = rg.err ? NaN : anaPotAuto(rg), same = anaBB(auto) === anaBB(sc.pot);
+    const chipHit = same && ANA_BETS.find(b => anaBB(auto * b[2]) === anaBB(sc.bet));
+    if (chipHit) ANA.bet = chipHit[0];
+    else { ANA.pot = same ? null : sc.pot; ANA.betBB = sc.bet; ANA.bet = 'c'; }
+  }
   show('ana'); $('#an-body').scrollTop = 0;
   anaRun();
 }
@@ -3175,6 +3312,7 @@ function anaApply(){
   if (ANA.imp && !ANA.imp.res){ ANA.imp.res = anaParse(ANA.imp.text); renderAna(); toast('欄が変わったので、読み取り直しました。内容を確認してください'); return; }
   const r = ANA.imp && ANA.imp.res;
   if (!r || r.err.length) return;
+  ANA.ov = {}; ANA.ovName = ''; ANA.edit = null;   // 読み込んだ場面は、表のレンジから始める
   anaMoneyReset(); ANA.upto = null;
   ANA.hero = r.hero; ANA.vill = r.vill; ANA.open = r.open;
   ANA.board = r.board.concat(Array(5 - r.board.length).fill(null));
@@ -3298,7 +3436,7 @@ function renderAna(){
     <div class="an-line"><span>ライン：<b>${esc(op)}がオープン → ${esc(cl)}がコール</b>（自分は${heroOpens ? 'オープンした側' : 'コールした側'}）</span><button class="chip sm" data-a="an-swap">入れ替える</button></div>
     <div class="chips fit" style="padding-bottom:4px">${Object.keys(RAKE).map(k => `<button class="chip${ANA.rake === k ? ' on' : ''}" data-a="an-rake" data-v="${k}">${RAKE[k]}</button>`).join('')}</div>`;
   if (rg.err) h += `<p class="an-warn">${esc(rg.err)}</p>`;
-  else h += `<p class="an-note" style="margin-top:6px">自分：<b>${esc(rg.hero.label)}</b> ${anaPct(rg.hero.pct)}（約${Math.round(rg.hero.n)}通り）<br>相手：<b>${esc(rg.vill.label)}</b> ${anaPct(rg.vill.pct)}（約${Math.round(rg.vill.n)}通り）</p>`;
+  else h += `<p class="an-note" style="margin-top:6px">自分：<b>${esc(rg.hero.label)}</b> ${anaPct(rg.hero.pct)}（約${Math.round(rg.hero.n)}通り）<br>相手：<b>${esc(rg.vill.label)}</b> ${anaPct(rg.vill.pct)}（約${Math.round(rg.vill.n)}通り）</p>${anaAdjHtml(rg)}`;
   h += `</div><div class="an-card"><h2 class="lb" style="margin-top:0">ボード</h2>
     <div class="lbrow"><span style="grid-column:span 3">フロップ</span><span>ターン</span><span>リバー</span></div>
     <div class="row5">${[0,1,2,3,4].map(i => anaSlotBtn('board', i, SLOT_LB[i])).join('')}</div>
@@ -3387,6 +3525,18 @@ function anaClick(a, el, v){
     }
     case 'an-run': anaRun(); return true;
     case 'an-open': anaOpenNote(v); return true;
+    case 'an-edit':
+      if (ANA.edit){ ANA.edit = null; ANA.msg = ''; renderAna(); if (!ANA.res && anaBoardStr().length >= 3) anaRun(); }
+      else { ANA.edit = {brush:'100'}; renderAna(); }
+      return true;
+    case 'an-brush': ANA.edit.brush = v; renderAna(); return true;
+    case 'an-ovclear': ANA.ov = {}; ANA.ovName = ''; anaStale(); if (!ANA.edit && anaBoardStr().length >= 3) anaRun(); return true;
+    case 'an-widen': { const rg = anaRanges(), w = !rg.err && anaMixOpen(v, ANA.rake); if (w){ anaRaiseOv(anaBaseOf(rg.vill), w.mix); anaStale(); } return true; }
+    case 'an-add3b': { const rg = anaRanges(); if (!rg.err){ const base = anaBaseOf(rg.vill), t = anaMix3b(rg.cl, rg.op, ANA.rake), sum = {};
+      Object.keys(t).forEach(h => sum[h] = Math.min(1, (base.mix[h] || 0) + t[h])); anaRaiseOv(base, sum); anaStale(); } return true; }
+    case 'an-opp': { const o = OPPS.find(x => x.id === v); if (o){ ANA.ov = Object.assign({}, o.ov); ANA.ovName = o.name; anaStale(); if (!ANA.edit && anaBoardStr().length >= 3) anaRun(); } return true; }
+    case 'an-oppsave': anaOppSave(); return true;
+    case 'an-oppdel': anaOppDelete(); return true;
     case 'an-upto': anaSetUpto(+v); renderAna(); anaRun(); return true;
     case 'an-bet': ANA.bet = v; ANA.betBB = null; anaSave(); renderAna(); return true;
     case 'an-vr': ANA.vr = v; anaSave(); renderAna(); return true;
@@ -3422,6 +3572,24 @@ function anaDragTo(e){
 $('#an-body').addEventListener('pointerdown', e => { if (e.target.closest('#an-curve')){ anaDrag = true; anaDragTo(e); } });
 $('#an-body').addEventListener('pointermove', e => { if (anaDrag) anaDragTo(e); });
 ['pointerup','pointercancel'].forEach(t => window.addEventListener(t, () => { anaDrag = false; }));
+// 相手のレンジを塗る
+$('#an-body').addEventListener('pointerdown', e => {
+  const d = e.target.closest('#an-og [data-o]'); if (!d || !ANA.edit) return;
+  const rg = anaRanges(); if (rg.err) return;
+  e.preventDefault(); anaStroke = {base: anaBaseOf(rg.vill), x: e.clientX, y: e.clientY}; anaPaintCell(d);
+});
+document.addEventListener('pointermove', e => {
+  if (!anaStroke) return;
+  // 速くなぞってもマスが抜けないように、前の位置との間も塗る
+  const step = ($('#an-og [data-o]').getBoundingClientRect().width || 20) / 2;
+  const dx = e.clientX - anaStroke.x, dy = e.clientY - anaStroke.y, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / step));
+  for (let i = 1; i <= n; i++){
+    const t = document.elementFromPoint(anaStroke.x + dx * i / n, anaStroke.y + dy * i / n), d = t && t.closest && t.closest('#an-og [data-o]');
+    if (d) anaPaintCell(d);
+  }
+  anaStroke.x = e.clientX; anaStroke.y = e.clientY;
+});
+['pointerup','pointercancel'].forEach(t => document.addEventListener(t, anaStrokeEnd));
 $('#hd-ver').textContent = VERSION;
 window.addEventListener('resize', () => { if (screen === 'cards') fitCards(); if (screen !== 'edit') markNoteOverflow(); });
 show('list');
