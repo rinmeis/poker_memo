@@ -439,6 +439,14 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 .an-pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .an-pills span{font-size:12px;border:1px solid var(--line);border-radius:12px;padding:3px 10px}
 .an-why{margin:8px 0 0;padding-left:1.2em;font-size:13px;line-height:1.8}
+.slot.an-off{opacity:.3}
+.an-curve{display:block;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.an-range{display:block;width:100%;min-height:44px;margin:0;padding:0;background:transparent;border:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--gold)}
+.an-pk{display:flex;align-items:center;gap:8px;background:rgba(var(--ov),.05);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px}
+.an-pk .w{font-size:12px;font-weight:700;min-width:26px}
+.an-pk .c{display:flex;gap:3px;flex:none}
+.an-pk .t{font-size:13px;line-height:1.6;min-width:0}
+.an-pk .t small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
 .an-imp-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .an-step{margin:12px 0 6px;font-size:13px;font-weight:700}
 .an-ta{display:block;width:100%;min-height:150px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:16px;line-height:1.5;resize:vertical;outline:none;-webkit-user-select:text;user-select:text}
@@ -639,7 +647,7 @@ html[data-theme="light"] .rg div.sel,html[data-theme="sky"] .rg div.sel,html[dat
 <script>
 (() => {
 'use strict';
-const VERSION = 'ver.1.4.4';
+const VERSION = 'ver.1.4.6';
 const KEY = 'pm_notes';
 const STREETS = [['preflop','プリフロップ'],['flop','フロップ'],['turn','ターン'],['river','リバー']];
 const BOARD_N = {preflop:0, flop:3, turn:4, river:5};
@@ -2726,7 +2734,7 @@ async function aNextCards(board, H, V, onProgress){
 
 /* ---------- 分析（フロップ以降を、ポジション別のレンジで） ---------- */
 const ANA_KEY = 'pm_ana';
-const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong', imp:null};
+const ANA = {hero:'BB', vill:'UTG', open:'vill', rake:'nr', q:'normal', board:[null,null,null,null,null], hand:[null,null], res:null, run:0, msg:'', prog:'', who:'hero', sel:null, pot:null, bet:'50', betBB:null, vr:'strong', imp:null, upto:null, moneyBy:{}, pct:null};
 let anaSheet = false, anaTimer = 0;
 try {
   const o = JSON.parse(localStorage.getItem(ANA_KEY) || '{}');
@@ -2773,7 +2781,16 @@ function anaRanges(){
   if (!mc) return {err:`${cl}が${op}のオープンにコールする表（${RAKE[ANA.rake]}）がありません。ノーレーキに切り替えるか、先にレンジ表を足してください`};
   return {op, cl, heroPos: ANA.hero, villPos: ANA.vill, rake: ANA.rake, hero: heroOpens ? mo : mc, vill: heroOpens ? mc : mo};
 }
-const anaBoardStr = () => { const o = []; for (const c of ANA.board){ if (!c) break; o.push(c); } return o; };
+const anaBoardFull = () => { const o = []; for (const c of ANA.board){ if (!c) break; o.push(c); } return o; };
+const anaBoardStr = () => { const o = anaBoardFull(); return ANA.upto ? o.slice(0, ANA.upto) : o; };   // 分析に使うボード（フロップ・ターンまでに切れる）
+function anaSetUpto(n){   // 分析する時点を変える。打ち込んだポット・ベット額は、時点ごとに覚えておく
+  const full = anaBoardFull().length, now = anaBoardStr().length;
+  ANA.moneyBy[now] = {pot: ANA.pot, betBB: ANA.betBB, c: ANA.bet === 'c'};
+  ANA.upto = n >= full ? null : n;
+  const m = ANA.moneyBy[anaBoardStr().length] || {};
+  ANA.pot = m.pot || null; ANA.betBB = m.betBB || null;
+  ANA.bet = m.c ? 'c' : ANA.bet === 'c' ? '50' : ANA.bet;
+}
 
 // ---- 計算 ----
 const anaTick = () => new Promise(r => setTimeout(r, 0));
@@ -2787,7 +2804,7 @@ function anaAppend(R, a, b){   // 重み0の手を1つ足す（自分の実際�
 async function anaRun(){
   clearTimeout(anaTimer);
   const tok = ++ANA.run;
-  ANA.res = null; ANA.msg = ''; ANA.prog = '';
+  ANA.res = null; ANA.msg = ''; ANA.prog = ''; ANA.pct = null;
   const rg = anaRanges();
   if (rg.err){ ANA.msg = rg.err; renderAna(); return; }
   const bs = anaBoardStr();
@@ -3084,7 +3101,7 @@ function anaApply(){
   if (ANA.imp && !ANA.imp.res){ ANA.imp.res = anaParse(ANA.imp.text); renderAna(); toast('欄が変わったので、読み取り直しました。内容を確認してください'); return; }
   const r = ANA.imp && ANA.imp.res;
   if (!r || r.err.length) return;
-  anaMoneyReset();
+  anaMoneyReset(); ANA.upto = null;
   ANA.hero = r.hero; ANA.vill = r.vill; ANA.open = r.open;
   ANA.board = r.board.concat(Array(5 - r.board.length).fill(null));
   ANA.hand = r.hand.length ? r.hand.slice() : [null, null];
@@ -3102,7 +3119,13 @@ const anaCol = e => {   // 勝率 → 色（赤 → 黄 → 緑）
   const t = Math.max(0, Math.min(1, e)), c = t < .5 ? lerp(stops[0], stops[1], t * 2) : lerp(stops[1], stops[2], (t - .5) * 2);
   return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 };
-const anaSlotBtn = (g, i, lb, empty) => { const c = ANA[g][i]; return `<button class="slot" data-a="an-slot" data-g="${g}" aria-label="${lb}">${c ? cardEl(c, 'big') : '<span class="pc empty">＋</span>'}</button>`; };
+const anaSlotBtn = (g, i, lb, empty) => { const c = ANA[g][i]; return `<button class="slot${g === 'board' && c && ANA.upto && i >= ANA.upto ? ' an-off' : ''}" data-a="an-slot" data-g="${g}" aria-label="${lb}">${c ? cardEl(c, 'big') : '<span class="pc empty">＋</span>'}</button>`; };
+function anaUptoHtml(){
+  const full = anaBoardFull().length, now = anaBoardStr().length;
+  if (full < 4) return '';
+  const list = [[5,'リバーまで'], [4,'ターンまで'], [3,'フロップまで']].filter(x => x[0] <= full);
+  return `<p class="an-sub" style="margin-top:10px">分析する時点</p><div class="chips fit" style="padding-bottom:0">${list.map(([n, l]) => `<button class="chip${now === n ? ' on' : ''}" data-a="an-upto" data-v="${n}">${l}</button>`).join('')}</div>`;
+}
 function anaCurveSvg(r){
   const W = 340, Ht = 170, L = 30, T = 8, B = 22, pw = W - L - 6, ph = Ht - T - B;
   const X = k => L + k / 100 * pw, Y = e => T + (1 - e) * ph;
@@ -3112,7 +3135,46 @@ function anaCurveSvg(r){
   [[0, '弱い手', 'start'], [25, '25', 'middle'], [50, '50', 'middle'], [75, '75', 'middle'], [100, '強い手', 'end']].forEach(([k, t, an]) => { g += `<text x="${X(k)}" y="${Ht - 6}" text-anchor="${an}" font-size="9" fill="currentColor" fill-opacity=".6">${t}</text>`; });
   let mark = '';
   if (r.me && r.me.eq === r.me.eq){ const k = Math.max(0, Math.min(100, 100 - r.me.top * 100)); mark = `<circle cx="${X(k)}" cy="${Y(r.me.eq)}" r="5" fill="var(--bg)" stroke="var(--gold)" stroke-width="2.5"/>`; }
-  return `<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="エクイティの分布のグラフ" style="color:var(--text);display:block">${g}<path d="${path(r.curveV)}" fill="none" stroke="var(--vs)" stroke-width="2.5" stroke-linejoin="round"/><path d="${path(r.curveH)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>${mark}<text x="${L + pw / 2}" y="${Ht - 0}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6" style="display:none"></text></svg>`;
+  const x = anaPct100(r), k = 100 - x;
+  const cur = `<line id="an-cur" x1="${X(x)}" x2="${X(x)}" y1="${T}" y2="${T + ph}" stroke="currentColor" stroke-opacity=".6" stroke-dasharray="3 3"/><circle id="an-dv" cx="${X(x)}" cy="${Y(r.curveV[k])}" r="4" fill="var(--vs)"/><circle id="an-dh" cx="${X(x)}" cy="${Y(r.curveH[k])}" r="4" fill="var(--gold)"/>`;
+  return `<svg class="an-curve" id="an-curve" viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="エクイティの分布のグラフ。押すと、その位置の手が出ます" style="color:var(--text)">${g}<path d="${path(r.curveV)}" fill="none" stroke="var(--vs)" stroke-width="2.5" stroke-linejoin="round"/><path d="${path(r.curveH)}" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linejoin="round"/>${cur}${mark}<text x="${L + pw / 2}" y="${Ht - 0}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6" style="display:none"></text></svg>`;
+}
+// ---- グラフ上の位置にある手（グラフは左が弱い手、右が強い手。x = 左から何%） ----
+const anaPct100 = r => ANA.pct != null ? ANA.pct : r.me && r.me.top === r.me.top ? Math.max(0, Math.min(100, Math.round(100 - r.me.top * 100))) : 75;
+function aOrder(R, eq, den){   // 勝率の高い順に並べ、上から何割までがその手かを持たせる（aCurve と同じ数え方）
+  const idx = []; for (let i = 0; i < eq.length; i++) if (eq[i] === eq[i] && R.w[i] > 0) idx.push(i);
+  idx.sort((x, y) => eq[y] - eq[x]);
+  let tot = 0; for (const i of idx) tot += R.w[i] * (den ? den[i] : 1);
+  let cum = 0; const end = idx.map(i => (cum += R.w[i] * (den ? den[i] : 1)) / tot);
+  return {idx, end};
+}
+function anaAt(o, t){ let k = 0; while (k < o.idx.length - 1 && o.end[k] + 1e-12 < t) k++; return k; }   // 上から t の位置の手
+function anaPickRow(r, side, x){
+  const hero = side === 'H', R = hero ? r.H : r.V, eq = hero ? r.eq.eqH : r.eq.eqV;
+  const key = 'ord' + side, o = r[key] || (r[key] = aOrder(R, eq, hero ? r.eq.denH : r.eq.denV));
+  const name = `<span class="w" style="color:var(${hero ? '--gold' : '--vs-text'})">${hero ? '自分' : '相手'}</span>`;
+  if (!o.idx.length) return `<div class="an-pk">${name}<span class="t">手がありません</span></div>`;
+  const t = (100 - x) / 100, i = o.idx[anaAt(o, t)];
+  const cs = [R.a[i], R.b[i]].sort((a, b) => b - a), cl = aClassify(R.a[i], R.b[i], r.board);
+  const near = [];
+  for (let k = anaAt(o, Math.max(0, t - .025)), last = anaAt(o, Math.min(1, t + .025)); k <= last; k++){ const c = R.cls[o.idx[k]]; if (c !== R.cls[i] && !near.includes(c)) near.push(c); }
+  return `<div class="an-pk">${name}<span class="c">${cs.map(c => cardEl(aCardStr(c), 'sm')).join('')}</span>
+    <span class="t"><b>${R.cls[i]}</b>　勝率 ${anaPct(eq[i])}<small>${A_MADE[cl.made]}${cl.draw >= 0 ? '＋' + A_DRAW[cl.draw] : ''}</small>${near.length ? `<small>近くの手：${near.slice(0, 6).join('、')}${near.length > 6 ? ' ほか' : ''}</small>` : ''}</span></div>`;
+}
+function anaPickHtml(r){
+  const x = anaPct100(r);
+  return `<p class="an-note" style="margin-top:0">${x >= 100 ? 'いちばん強い手' : x <= 0 ? 'いちばん弱い手' : `強い方から ${100 - x}% の位置の手`}</p>${anaPickRow(r, 'H', x)}${anaPickRow(r, 'V', x)}`;
+}
+function anaSetPct(x){   // 目印と手の欄だけを描き直す（画面全体を作り直すと、なぞる操作が切れる）
+  const r = ANA.res, svg = $('#an-curve'); if (!r || !svg) return;
+  x = Math.max(0, Math.min(100, Math.round(x)));
+  if (x === ANA.pct) return;
+  ANA.pct = x;
+  const L = 30, pw = 340 - L - 6, T = 8, ph = 170 - T - 22, X = L + x / 100 * pw, Y = e => T + (1 - e) * ph;
+  const cur = $('#an-cur'); cur.setAttribute('x1', X); cur.setAttribute('x2', X);
+  [['#an-dh', r.curveH], ['#an-dv', r.curveV]].forEach(([id, c]) => { const d = $(id); d.setAttribute('cx', X); d.setAttribute('cy', Y(c[100 - x])); });
+  $('#an-pick').innerHTML = anaPickHtml(r);
+  const rg = $('#an-range'); if (rg && +rg.value !== x) rg.value = x;
 }
 function anaGridHtml(r){
   const by = ANA.who === 'hero' ? r.byH : r.byV, sel = ANA.sel;
@@ -3165,6 +3227,7 @@ function renderAna(){
   h += `</div><div class="an-card"><h2 class="lb" style="margin-top:0">ボード</h2>
     <div class="lbrow"><span style="grid-column:span 3">フロップ</span><span>ターン</span><span>リバー</span></div>
     <div class="row5">${[0,1,2,3,4].map(i => anaSlotBtn('board', i, SLOT_LB[i])).join('')}</div>
+    ${anaUptoHtml()}
     <div class="an-btns"><button class="btn ghost" data-a="an-rand">ランダムなフロップ</button><button class="btn ghost" data-a="an-clear">ボードを消す</button></div>
     <h2 class="lb">自分のハンド（入れなくてもOK）</h2>
     <div class="an-hand"><div class="row5" style="grid-template-columns:repeat(2,64px);justify-content:start">${[0,1].map(i => anaSlotBtn('hand', i, '自分のハンド' + (i + 1) + '枚目')).join('')}</div><button class="chip sm" data-a="an-hclear">ハンドを消す</button></div>
@@ -3176,7 +3239,7 @@ function renderAna(){
   if (ANA.prog) h += `<p class="an-prog" id="an-prog">${esc(ANA.prog)}</p>`;
   if (r){
     const me = r.me, diff = r.eq.rangeH - .5, win = diff >= 0;
-    h += `<div class="an-card"><div class="an-boardrow">${r.bs.map(c => cardEl(c, 'big')).join('')}</div><p class="an-note" style="margin:6px 0 0">${['','','','フロップ','ターン','リバー'][r.board.length]}｜${r.board.length > 3 ? '正確に計算' : r.exact ? '全部のカードの出方で計算' : `カードの出方を${r.runs}通り選んで推定（誤差は±2%ほど）`}</p>
+    h += `<div class="an-card"><div class="an-boardrow">${r.bs.map(c => cardEl(c, 'big')).join('')}</div><p class="an-note" style="margin:6px 0 0">${['','','','フロップ','ターン','リバー'][r.board.length]}｜${r.board.length > 3 ? '正確に計算' : r.exact ? '全部のカードの出方で計算' : `カードの出方を${r.runs}通り選んで推定（誤差は±2%ほど）`}${ANA.upto ? '。後ろのカードは使っていません' : ''}</p>
       <h2 class="lb">レンジ全体の勝率</h2>
       <div class="an-eq"><i style="width:${r.eq.rangeH * 100}%"></i></div>
       <div class="an-eqt"><span><b class="gold">自分 ${anaPct(r.eq.rangeH)}</b></span><span><b class="blu">相手 ${anaPct(1 - r.eq.rangeH)}</b></span></div>
@@ -3185,7 +3248,8 @@ function renderAna(){
       <p class="an-note"><i class="dot h"></i>自分（左）　<i class="dot v"></i>相手（右）　｜強い手は、${r.strongH >= r.strongV ? '自分' : '相手'}の方が多いです</p></div>
     ${anaReviewHtml(r)}
     <div class="an-card"><h2 class="lb" style="margin-top:0">エクイティの分布</h2>
-      ${anaCurveSvg(r)}<p class="an-note"><i class="dot h"></i>自分　<i class="dot v"></i>相手　｜横：レンジの弱い手（左）から強い手（右）へ並べた位置（数字は、下から何%の手か）、縦：その手の勝率。右上がりが急なほど、強い手と弱い手がはっきり分かれたレンジです</p>
+      ${anaCurveSvg(r)}<input class="an-range" id="an-range" data-i="pct" type="range" min="0" max="100" step="1" value="${anaPct100(r)}" aria-label="グラフ上の位置（左が弱い手、右が強い手）">
+      <div id="an-pick">${anaPickHtml(r)}</div><p class="an-note">グラフを押すか、つまみを動かすと、その位置の手が出ます。勝率は表示している2枚の値です（13×13の表は、マーク違いの平均）。<br><i class="dot h"></i>自分　<i class="dot v"></i>相手　｜横：レンジの弱い手（左）から強い手（右）へ並べた位置（数字は、下から何%の手か）、縦：その手の勝率。右上がりが急なほど、強い手と弱い手がはっきり分かれたレンジです</p>
       ${me ? `<div class="an-note"><b>自分のハンド</b><div class="row5" style="grid-template-columns:repeat(2,64px);justify-content:start;margin:6px 0">${r.hand.map(c => cardEl(aCardStr(c), 'big')).join('')}</div>勝率 <b>${anaPct(me.eq)}</b>、レンジの上から <b>${anaPct(me.top, 0)}</b> の位置。${me.inRange ? '' : '（このハンドは、レンジに入っていない手です）'}<br>役：${A_MADE[me.cls.made]}${me.cls.draw >= 0 ? '＋' + A_DRAW[me.cls.draw] : ''}</div>` : ''}</div>
     <div class="an-card"><h2 class="lb" style="margin-top:0">ハンド別エクイティ</h2>
       <div class="chips fit" style="padding-bottom:6px"><button class="chip${ANA.who === 'hero' ? ' on' : ''}" data-a="an-who" data-v="hero">自分のレンジ</button><button class="chip${ANA.who === 'vill' ? ' on' : ''}" data-a="an-who" data-v="vill">相手のレンジ</button></div>
@@ -3218,10 +3282,11 @@ function anaCommit(){
   const s = sheet; sheet = null; $('#sheet-bg').hidden = true;
   let slots = s.slots;
   if (s.group === 'board'){ const f = slots.filter(Boolean); slots = f.concat(Array(5 - f.length).fill(null)); }
+  if (s.group === 'board' && slots.join() !== ANA.board.join()){ if (ANA.upto) anaMoneyReset(); ANA.upto = null; ANA.moneyBy = {}; }
   ANA[s.group] = slots;
   renderAna(); anaRunSoon();
 }
-function anaMoneyReset(){ ANA.pot = null; ANA.betBB = null; if (ANA.bet === 'c') ANA.bet = '50'; }
+function anaMoneyReset(){ ANA.pot = null; ANA.betBB = null; ANA.moneyBy = {}; if (ANA.bet === 'c') ANA.bet = '50'; }
 function anaUsed(group){ return group === 'hand' ? ANA.board : ANA.hand; }
 function anaClick(a, el, v){
   switch (a){
@@ -3237,15 +3302,16 @@ function anaClick(a, el, v){
     case 'an-rake': ANA.rake = v; anaSave(); renderAna(); anaRunSoon(); return true;
     case 'an-q': ANA.q = v; anaSave(); renderAna(); return true;
     case 'an-slot': anaOpenSheet(el.dataset.g); return true;
-    case 'an-clear': anaMoneyReset(); ANA.board = [null,null,null,null,null]; ANA.res = null; ANA.msg = ''; ANA.run++; renderAna(); return true;
+    case 'an-clear': anaMoneyReset(); ANA.upto = null; ANA.board = [null,null,null,null,null]; ANA.res = null; ANA.msg = ''; ANA.run++; renderAna(); return true;
     case 'an-hclear': ANA.hand = [null,null]; renderAna(); anaRunSoon(); return true;
     case 'an-rand': {
       const used = new Set(ANA.hand.filter(Boolean)), pool = [];
       RANKS.forEach(r => SUIT_CH.forEach(s => { if (!used.has(r + s)) pool.push(r + s); }));
       const pick = []; while (pick.length < 3){ const c = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; pick.push(c); }
-      anaMoneyReset(); ANA.board = pick.concat([null, null]); renderAna(); anaRunSoon(); return true;
+      anaMoneyReset(); ANA.upto = null; ANA.board = pick.concat([null, null]); renderAna(); anaRunSoon(); return true;
     }
     case 'an-run': anaRun(); return true;
+    case 'an-upto': anaSetUpto(+v); renderAna(); anaRun(); return true;
     case 'an-bet': ANA.bet = v; ANA.betBB = null; anaSave(); renderAna(); return true;
     case 'an-vr': ANA.vr = v; anaSave(); renderAna(); return true;
     case 'an-save': anaSaveNote(); return true;
@@ -3263,12 +3329,23 @@ function anaClick(a, el, v){
 // 分析の金額入力（打っている間は値を覚えるだけ。確定したら判定を描き直す）
 $('#an-body').addEventListener('input', e => {
   const k = e.target.dataset.i; if (!k) return;
+  if (k === 'pct'){ anaSetPct(+e.target.value); return; }
   if (k === 'imp'){ if (ANA.imp){ ANA.imp.text = e.target.value; ANA.imp.res = null; } return; }
   const x = parseFloat(e.target.value), ok = x > 0 && x < 100000;
   if (k === 'pot') ANA.pot = ok ? x : null;
   else if (ok){ ANA.betBB = x; ANA.bet = 'c'; }
 });
-$('#an-body').addEventListener('change', e => { const k = e.target.dataset.i; if (k && k !== 'imp') anaRefreshCall(); });
+$('#an-body').addEventListener('change', e => { const k = e.target.dataset.i; if (k && k !== 'imp' && k !== 'pct') anaRefreshCall(); });
+// エクイティ分布のグラフをなぞる（縦の動きは画面のスクロールのまま）
+let anaDrag = false;
+function anaDragTo(e){
+  const svg = $('#an-curve'); if (!svg) return;
+  const b = svg.getBoundingClientRect(); if (!b.width) return;
+  anaSetPct(((e.clientX - b.left) / b.width * 340 - 30) / 304 * 100);
+}
+$('#an-body').addEventListener('pointerdown', e => { if (e.target.closest('#an-curve')){ anaDrag = true; anaDragTo(e); } });
+$('#an-body').addEventListener('pointermove', e => { if (anaDrag) anaDragTo(e); });
+['pointerup','pointercancel'].forEach(t => window.addEventListener(t, () => { anaDrag = false; }));
 $('#hd-ver').textContent = VERSION;
 window.addEventListener('resize', () => { if (screen === 'cards') fitCards(); if (screen !== 'edit') markNoteOverflow(); });
 show('list');
